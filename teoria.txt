@@ -1,0 +1,24 @@
+Para realizar chamadas de sistema existe uma tabela e no asembly ele obriga que certos
+registradores como EAX ou EBX sejão certos numeros para que o SO entenda como chamda de 
+sistema mais entra um problema se voce utiliza eles no seu codigo, logo uma alternativa é
+armazenar os valores que estão nos registradores em pilhas fazer o que tem para ser feito
+e retornar esses valores originais para os registradores
+
+Se gostariamos de printar o resultado da forma decimal precisamos de um algoritimo para isso
+a ideia é ficar dividindo por zero e o resto armazenando em pilha e depois movendo a pilha 
+para registradores para imprimir
+
+
+jge   - Comparação 
+movzx - (Move with Zero-Extend) - ADD zeros a um valor pequeno 
+movsx - (Move with Sign-Extend) - Preenche copiando os bits de sinal
+
+xchg  - swaap entre registradores - 
+xchg eax, ebx  ; O EAX recebe o valor do EBX, e o EBX recebe o do EAX simultaneamente!
+
+lea   - Facilita somas pois não acessa a memoria 
+mov ebx, 10
+lea eax, [ebx + 5]  ; EAX recebe o número 15! A memória NUNCA é lida.
+
+
+
