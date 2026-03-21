@@ -9,16 +9,18 @@ a ideia é ficar dividindo por zero e o resto armazenando em pilha e depois move
 para registradores para imprimir
 
 
+push  - Empilhar na pilha
+pop   - Desempilhar da pilha
 jge   - Comparação 
+inc   - Instrução de incrementação soma 1
+dec   - Decrementa 1 ao destino
 movzx - (Move with Zero-Extend) - ADD zeros a um valor pequeno 
 movsx - (Move with Sign-Extend) - Preenche copiando os bits de sinal
 
-xchg  - swaap entre registradores - 
+xchg  - swaap entre registradores: 
 xchg eax, ebx  ; O EAX recebe o valor do EBX, e o EBX recebe o do EAX simultaneamente!
 
-lea   - Facilita somas pois não acessa a memoria 
+lea   - Facilita somas pois não acessa a memoria:
 mov ebx, 10
 lea eax, [ebx + 5]  ; EAX recebe o número 15! A memória NUNCA é lida.
-
-
 
