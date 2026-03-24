@@ -8,7 +8,23 @@ Se gostariamos de printar o resultado da forma decimal precisamos de um algoriti
 a ideia é ficar dividindo por zero e o resto armazenando em pilha e depois movendo a pilha 
 para registradores para imprimir
 
+Divisão de registradores --------------------------------------------------------------------
+Gostaria de salvar 100 no meu registrador EAX, faço mov EAX, 100 porem isso é disperdicio de memoria
+voce esta armazenando 100 em um registrador inteiro de 32bits quando que 8 bits é o suficiente para
+esse seu valor pois 2⁸-1 = 255. Dessa forma voce pode utilizar uma parte do EAX que é AX = 16bits
+AH = 8 e AL = 8, porém lembre-se que voce esta modificando uma parte do registrador logo voce pode
+acabar com um numero diferente por conta do lixo do acumulador logo quando usar partes lembrar de zerar
+o registrador
 
+
+Tabela Tamanhos -----------------------------------------------------------------------------
+DB - Define Byte - 1 Byte
+DW - Define word - 2 byts
+DD - Define double word - 4 bytes
+DQ - Define Quad Word - 8 bytes
+DT - Define Ten Bytes - 10 bytes
+
+Instrução ------------------------------------------------------------------------------------
 push  - Empilhar na pilha
 pop   - Desempilhar da pilha
 jge   - Comparação 
