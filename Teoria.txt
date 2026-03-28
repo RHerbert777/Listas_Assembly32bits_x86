@@ -40,3 +40,10 @@ lea   - Facilita somas pois não acessa a memoria:
 mov ebx, 10
 lea eax, [ebx + 5]  ; EAX recebe o número 15! A memória NUNCA é lida.
 
+Flags --------------------------------------------------------------------------------------
+je - Jump if Equal (pula se for igual) - [eax == ebx]
+jne - Jump if Not Equal (pula se for diferente) - [eax != ebx]
+jg - Jump if Greater (pula se for maior) - [eax > ebx]
+jge - Jump if Greater or Equal (pula se for maior ou igual) - [eax >= ebx]
+jl - Jump if Less (pula se for menor) - [eax < ebx]
+jle - Jump if Less or Equal (pula se for menor ou igual) - [eax <= ebx]
