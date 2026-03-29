@@ -1,0 +1,14 @@
+Parte divisão --------
+eax - dividendo
+ebx - divisor
+edx - dividendo 2
+
+Parte loop
+ecx - valor de 1000 a 1999
+
+
+
+
+
+
+

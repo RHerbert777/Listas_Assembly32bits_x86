@@ -16,6 +16,8 @@ AH = 8 e AL = 8, porém lembre-se que voce esta modificando uma parte do registr
 acabar com um numero diferente por conta do lixo do acumulador logo quando usar partes lembrar de zerar
 o registrador
 
+Divisão de bits ----------------------------
+Quando o registrador vai dividir um numero ele faz 
 
 Tabela Tamanhos -----------------------------------------------------------------------------
 DB - Define Byte - 1 Byte

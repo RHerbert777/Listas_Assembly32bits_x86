@@ -26,7 +26,7 @@ Comandos GDB:
 layout regs - ativa a interface visual
 
 1 - Criando breke point 
-breake main ou b main
+break main ou b main
 
 2 - Iniciado o programa
 run
