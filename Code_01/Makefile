@@ -1,13 +1,13 @@
-NOME = 01
+NOME = Code_01
 
 # Regra principal: cria o executável
-$(NOME): $(NOME).o
-	ld -m elf_i386 $(NOME).o -o $(NOME) -e main
+bin/Programa: obj/$(NOME).o
+	gcc -m32 -no-pie obj/$(NOME).o -o bin/Programa
 
 # Regra intermediária: compila o assembly para objeto
-$(NOME).o: $(NOME).asm
-	nasm -f elf32 -g $(NOME).asm -o $(NOME).o
+obj/$(NOME).o: src/$(NOME).asm
+	nasm -f elf32 -g src/$(NOME).asm -o obj/$(NOME).o
 
 # Regra de limpeza: apaga os arquivos gerados
 clean:
-	rm -f *.o $(NOME)
+	rm -f obj/*.o bin/Programa
