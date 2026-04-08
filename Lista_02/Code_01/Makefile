@@ -1,4 +1,4 @@
-NOME = Meu_Programa
+NOME = code_01
 
 # Regra principal: cria o executável
 bin/Programa: obj/$(NOME).o
