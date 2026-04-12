@@ -1,0 +1,8 @@
+# Ignora todos os arquivos objeto (compilados) do Lab inteiro
+*.o
+
+# Ignora todas as pastas 'bin' de todos os exercicios Code_01, Code_02, etc.
+Code_*/bin/
+
+# Ignora todas as pastas 'obj' de todos os exercicios
+Code_*/obj/

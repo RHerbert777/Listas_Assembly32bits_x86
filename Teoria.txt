@@ -55,3 +55,12 @@ jl - Jump if Less (pula se for menor) - [eax < ebx]
 jle - Jump if Less or Equal (pula se for menor ou igual) - [eax <= ebx]
 jz - Jump if Zero (pula se for zero) - [eax == 0]
 jnz - Jump if Not Zero (pula se for diferente de zero) - [eax != 0]
+
+
+
+•O C utiliza em suas funçoes registradores especificos como eax ecx edx, esses registradores
+são constantemente utilizados em funçoes externas como scanf e printf então se necesitar de 
+segurança é recomendado utilizar uma logica focada em registradores, pode-se utilizar pilha 
+para não se perder o dado armazenado porém o custo tempo de se acessar a memoria ram é muito 
+maior do que acesar registrador.
+
