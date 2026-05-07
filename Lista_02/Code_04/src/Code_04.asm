@@ -22,7 +22,7 @@ main:
     
     ;eax AND 1 para verificar se o número é par ou ímpar
     test eax, 1
-    jz par
+    jz par ; se zero falso logo é par
 
 impar:
     push eax

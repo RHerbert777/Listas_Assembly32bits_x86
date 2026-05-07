@@ -9,7 +9,7 @@ a ideia é ficar dividindo por zero e o resto armazenando em pilha e depois move
 para registradores para imprimir
 
 Divisão de registradores --------------------------------------------------------------------
-Gostaria de salvar 100 no meu registrador EAX, faço mov EAX, 100 porem isso é disperdicio de memoria
+Gostaria de salvar 100 no meu registrador EAX, faço mov EAX, 100 porém isso é disperdicio de memoria
 voce esta armazenando 100 em um registrador inteiro de 32bits quando que 8 bits é o suficiente para
 esse seu valor pois 2⁸-1 = 255. Dessa forma voce pode utilizar uma parte do EAX que é AX = 16bits
 AH = 8 e AL = 8, porém lembre-se que voce esta modificando uma parte do registrador logo voce pode
@@ -17,15 +17,15 @@ acabar com um numero diferente por conta do lixo do acumulador logo quando usar 
 o registrador
 
 Divisão e multiplicação de bits ----------------------------
-    Quando queremos fazer uma multiplicação a sintaxe é o que esta em eax vezes o que esta em ebx e o resoltado
-fica armazenado em eax (eax = eax * ebx), se a multiplicação trasnbordar a representação esse valor ficara 
+    Quando queremos fazer uma multiplicação a sintaxe é o que esta em eax vezes o que esta em ebx e o resultado
+fica armazenado em eax (eax *= ebx), se a multiplicação trasnbordar a representação esse valor ficara 
 armazenado em edx, usando o operador (mul) - sem sinal e (imul) - com sinal.
-    Para divisão o processo é semelhante o eax é o dividendo e ebx o divisor eax:ebx e mais dois detalhes 
-edx ficara com o resto da divisão logo deve ser inicializado com 0 
+    Para divisão o processo é semelhante o eax é o (eax - dividendo) e ebx o divisor (ebx - divisor) eax:ebx e mais
+dois detalhes edx ficara com o (resto) da divisão logo deve ser inicializado com 0 
 
 Tabela Tamanhos -----------------------------------------------------------------------------
-DB - Define Byte - 1 Byte
-DW - Define word - 2 byts
+DB - Define Byte - 1 Byte 2³ bits
+DW - Define word - 2 byts 
 DD - Define double word - 4 bytes
 DQ - Define Quad Word - 8 bytes
 DT - Define Ten Bytes - 10 bytes
@@ -33,11 +33,10 @@ DT - Define Ten Bytes - 10 bytes
 Instrução ------------------------------------------------------------------------------------
 push  - Empilhar na pilha
 pop   - Desempilhar da pilha
-jge   - Comparação 
 inc   - Instrução de incrementação soma 1
 dec   - Decrementa 1 ao destino
-movzx - (Move with Zero-Extend) - ADD zeros a um valor pequeno 
-movsx - (Move with Sign-Extend) - Preenche copiando os bits de sinal
+movzx - (Move with Zero-Extend) - ADD zeros a um valor pequeno e mova
+movsx - (Move with Sign-Extend) - Preenche copiando os bits de sinal e move
 
 xchg  - swaap entre registradores: 
 xchg eax, ebx  ; O EAX recebe o valor do EBX, e o EBX recebe o do EAX simultaneamente!
@@ -56,7 +55,7 @@ jle - Jump if Less or Equal (pula se for menor ou igual) - [eax <= ebx]
 jz - Jump if Zero (pula se for zero) - [eax == 0]
 jnz - Jump if Not Zero (pula se for diferente de zero) - [eax != 0]
 
-
+Nome para decorar as flags | (gelz) 
 
 •O C utiliza em suas funçoes registradores especificos como eax ecx edx, esses registradores
 são constantemente utilizados em funçoes externas como scanf e printf então se necesitar de 
@@ -64,3 +63,14 @@ segurança é recomendado utilizar uma logica focada em registradores, pode-se u
 para não se perder o dado armazenado porém o custo tempo de se acessar a memoria ram é muito 
 maior do que acesar registrador.
 
+• A grande vantagem do asembly é sua baixa abstração com a maquina, e sua grande vantagem é 
+utilizar para otmizar a maquina, é importante para isso saber a hierarquia onde os registradores 
+são os mais rapidos e descendo para pilha e memoria, logo interesante em um codigo que buscamos 
+eficiencia utilizar o maximo de dados posiveis em registradores garantindo a previsibilidade do 
+codigo.
+
+•Um outro problema do asembly é sua representação das labels, e registradores muitas bibliotecas 
+utilizam esses registradores e nomes expecificos de labels logo ao desenvolver seu codigo em assembly
+sempre ter cuidado com a utilização dessas coisas sempre colocar nomes que muito dificilmente outras 
+bibliotecas utilizam e prestar atemção aos registradores utilizados sempre pensar de que forma por 
+exemplo uma chamda de sistema se comporta sobre esses registradores.
