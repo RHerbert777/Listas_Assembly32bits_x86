@@ -12,3 +12,7 @@ Listar livros por ordem alfabetica,
     [1] livro 1 - Autor: ... - Quantidade disponível: ... - Disponível para empréstimo: Sim/Não
     [2] livro 2 - Autor: ... - Quantidade disponível: ... - Disponível para empréstimo: Sim/Não
     etc...
+
+
+
+enquanto usuario 
