@@ -21,18 +21,11 @@
 
 #include <stdio.h>
 #include <scan.h>
+#include <stdbool.h>
 
-//!finalizar as estucts e levalas ao arquivo.h 
-typedef struct {
-    int id;
-    char nome[64];
-    char matricula[6];
-    char pad[2];
-    int emprestimos;  
-    int ativo;
-} Aluno;
 //! Ajustar as chamadas internas
 extern void aluno_cadastrar_asm(Aluno *a);
+
 extern void carregar_dados_asm();
 extern void salvar_dados_asm();
 extern void atualizar_dia_asm();
