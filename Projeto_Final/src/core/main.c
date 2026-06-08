@@ -1,44 +1,30 @@
-/*     Menu estrutura -------------------------------------------
-*    [1]: Buscas:
-*    --[1]: Listar_Livros // que podem ser tomados emprestimos
-*    --[2]: Listar_Emprestimos
-*    --[0]: Voltar
-*    [2]: Cadastro:
-*    --[1]: Aluno
-*    --[2]: Livro
-*    --[0]: Voltar
-*    [3]: Emprestimo:
-*    --[1]: Iniciar_emprestimo
-*    --[2]: Devolução_de_emprestimo
-*    --[0]: Voltar
-*    [4]: Remover:
-*    --[1]: Aluno
-*    --[2]: Livro
-*    --[0]: Voltar
-*    [5]: Sair
-*    [0]: Finalizar_Dia  
-*/
-
 #include <stdio.h>
-#include <scan.h>
+#include "scan.h"
+#include "read.h"
+#include "Cadastro.h"
 #include <stdbool.h>
 
-//! Ajustar as chamadas internas
-extern void aluno_cadastrar_asm(Aluno *a);
-
-extern void carregar_dados_asm();
+//*Salvar e subscrever
 extern void salvar_dados_asm();
+extern void carregar_dados_asm();
+extern Aluno banco_alunos[100];
+extern Livros banco_livros[100];
+
+// Declarando as funções de listagem em C que criamos no listas.c
+extern void listar_livros_c();
+extern void listar_alunos_a();
+
 extern void atualizar_dia_asm();
 
 int main() {
     int opcao, sub_opcao;
     
     // Traz o banco de dados do disco para a RAM antes de tudo
-    //! carregar_dados_asm(); 
+    carregar_dados_asm(); 
     
     while(1) {
         
-        scan_opcao(&opcao); // Essa função segura o usuário até ele digitar 0 a 5
+        scan_opcao(&opcao); // Essa função segura o usuário até ele digitar 0 a 4
         
         switch (opcao) {
             // ==========================================
@@ -48,10 +34,10 @@ int main() {
                 
                 switch (sub_opcao) {
                     case 1:
-                        //! listar_livros_asm();
+                        //! listar_livros_c();
                         break;
                     case 2:
-                        //! listar_emprestimos_asm();
+                        //! listar_alunos_a();
                         break;
                     case 0:
                         continue; // MÁGICA! Ignora o resto e volta pro topo do while(1)
@@ -110,20 +96,26 @@ int main() {
                 break;
 
             // ==========================================
-            case 5: // SAIR DO SISTEMA
+            case 0: // TELA DE SAIR DO SISTEMA / AVANÇAR DIA
             // ==========================================
-                //! salvar_dados_asm();
-                printf("Saindo... Dados salvos.\n");
-                return 0; // O 'return' mata a main inteira
-
-            // ==========================================
-            case 0: // AVANÇAR DIA
-            // ==========================================
-                //! atualizar_dia_asm();
-                //! salvar_dados_asm(); // Lembra de salvar depois de avançar!
-                printf("Dia avancado... Multas atualizadas.\n");
-                // Um 'continue' aqui faz o menu principal reaparecer após atualizar o dia
-                continue; 
+                scan_sub_opcao(opcao, &sub_opcao);
+                
+                switch (sub_opcao) {
+                    case 1: // Fechar programa e salvar
+                        //! salvar_dados_asm();
+                        printf("Saindo... Dados salvos.\n");
+                        return 0; // O 'return' mata a main inteira
+                        
+                    case 2: // Fechar programa e atualizar dia
+                        //! atualizar_dia_asm();
+                        //! salvar_dados_asm(); // Lembra de salvar depois de avançar!
+                        printf("Dia avancado... Multas atualizadas. Saindo do sistema.\n");
+                        return 0; 
+                        
+                    case 0: // Voltar ao menu principal
+                        continue; 
+                }
+                break;
 
             default:
                 printf("Opcao invalida! Tente novamente.\n");

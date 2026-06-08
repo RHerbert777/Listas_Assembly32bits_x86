@@ -2,25 +2,26 @@
 # VARIÁVEIS DE COMPILAÇÃO
 # ==========================================
 CC = gcc
+AS = nasm
 
-# Forçando 32-bits e indicando que os headers (.h) estão na própria pasta core
-CFLAGS = -m32 -Wall -Isrc/core
+# -no-pie resolve o aviso de segurança do Ubuntu
+# -Isrc/core permite que o C ache os headers que você colocou lá dentro
+CFLAGS = -m32 -Wall -no-pie -Isrc/inc -Isrc/core
+ASFLAGS = -f elf32
 
 # ==========================================
-# MAPEAMENTO DE DIRETÓRIOS
+# MAPEAMENTO DE DIRETÓRIOS E ALVO
 # ==========================================
-SRC_DIR = src/core
-OBJ_DIR = obj
-BIN_DIR = bin
+TARGET = bin/sistema_biblioteca
 
-# Nome do executável
-TARGET = $(BIN_DIR)/sistema
-
-# Busca automaticamente todos os .c apenas na pasta core
-C_SRCS = $(wildcard $(SRC_DIR)/*.c)
-
-# Converte os caminhos dos .c para gerar os .o na pasta obj
-C_OBJS = $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%.o, $(C_SRCS))
+# Lista EXPLÍCITA de objetos. Zero mágica, 100% de controle.
+OBJS = obj/main.o \
+       obj/scan.o \
+       obj/read.o \
+       obj/Cadastro_c.o \
+       obj/Arquivo_asm.o \
+       obj/Cadastro_asm.o \
+       obj/Listar_dados_asm.o
 
 # ==========================================
 # REGRAS DE BUILD
@@ -28,16 +29,37 @@ C_OBJS = $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%.o, $(C_SRCS))
 
 all: $(TARGET)
 
-# Linkagem final (Junta os .o do C e cria o executável)
-$(TARGET): $(C_OBJS)
+# Linkagem Final
+$(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
 
-# Regra para compilar cada arquivo .c em um .o
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+# --- Regras de compilação do C ---
+obj/main.o: src/core/main.c
 	$(CC) $(CFLAGS) -c $< -o $@
+
+obj/scan.o: src/core/scan.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+obj/read.o: src/core/read.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Solução da colisão: Nomeando o objeto como Cadastro_c.o
+obj/Cadastro_c.o: src/core/Cadastro.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# --- Regras de compilação do Assembly ---
+obj/Arquivo_asm.o: src/data/Arquivo.asm
+	$(AS) $(ASFLAGS) $< -o $@
+
+# Solução da colisão: Nomeando o objeto como Cadastro_asm.o
+obj/Cadastro_asm.o: src/data/Cadastro.asm
+	$(AS) $(ASFLAGS) $< -o $@
+
+obj/Listar_dados_asm.o: src/data/Listar_dados.asm
+	$(AS) $(ASFLAGS) $< -o $@
 
 # ==========================================
 # LIMPEZA
 # ==========================================
 clean:
-	rm -f $(OBJ_DIR)/*.o $(TARGET)
+	rm -f obj/*.o $(TARGET)
