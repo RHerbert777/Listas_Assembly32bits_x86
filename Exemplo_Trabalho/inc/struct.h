@@ -2,11 +2,6 @@
 #define STRUCT_H
 #define MAX 50
 
-typedef enum{
-    false,
-    true
-};
-
 typedef struct {
     unsigned int matricula_aluno;
     int id_livro;

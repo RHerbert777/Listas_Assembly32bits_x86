@@ -13,24 +13,24 @@ void menu_cadastrar_aluno(){
     int c; //variavel de limpeza
     Aluno temp = {0};//temporaria pasada para asm
     
-    //!Matricula 
+    //?Matricula 
     printf("Digite uma matricula valida que tenha: \n 6 digitos\n");
     scanf("%d", &temp.matricula);
 
-    //!NOME
+    //?NOME
     printf("Digite o nome do aluno: \n");
     scanf(" %49[^\n]", temp.nome); //% limpa residuos de \n 
     
     //Se por um acaso for digitado mais que 50, limpamos o buffer restante
     while ((c = getchar()) != '\n' && c != EOF); 
 
-    //!ENDEREÇO
+    //?ENDEREÇO
     printf("Digite o endereco do aluno: ");
     scanf(" %49[^\n]", temp.endereco);
 
     while ((c = getchar()) != '\n' && c != EOF); 
 
-    //!TELEFONE
+    //?TELEFONE
     printf("Digite o telefone do aluno: ");
     scanf(" %11s", temp.telefone);
 
@@ -43,5 +43,9 @@ void menu_cadastrar_aluno(){
     } else {
         printf("Erro no cadastro, cadastro invalido.\n");
     }
+
+}
+
+void menu_cadastra_livro(){
 
 }
