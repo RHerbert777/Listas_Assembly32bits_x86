@@ -1,9 +1,10 @@
-%include "structs.inc" 
+%include "struct_asm.inc" 
 
 section .data
     msg_mat_invalida db "Matricula invalida (deve ter 6 digitos) - [asm]", 10, 0
     msg_aluno_existente db  "Aluno Existente - [asm]",10,0
     msg_nome_invalido db  "Nome invalido - [asm]",10,0
+    msg_isbn_invalido db "ISNB invalido - [asm]",10,0
     msg_tel_invalido db "telefone invalido - [asm]",10,0
     fmt_str     db  "%s", 0
 
@@ -11,7 +12,9 @@ section .text
     extern printf
     extern banco_aluno ;exportando as variaveis do c    
     extern total_alunos
-
+    extern banco_livro
+    extern total_livros
+    
     ;funçoes padroes de erro e sucesso
     extern erro_global
     extern sucesso_global
@@ -20,9 +23,9 @@ section .text
     extern buscar_livro_por_isbn_asm
 
     global cadastrar_aluno_asm
-    global cadastrar_livro
-    global cadastrar_emprestimo
+    global cadastrar_livro_asm
     global empres_verif_alu_asm
+    global empres_verif_liv_asm
 ;retorna true 1 se o temporario é posivel ser cadastrado
 ;levamos em consideração que pode existir alguem com o mesmo nome porem com matricula diferente
 ;levamos em conta que alguem pode morar no mesmo endereço que outra pessoa
@@ -108,7 +111,7 @@ cadastrar_aluno_asm:
 
 ;uma primeira identificação para saber se o livro ja foi cadastrado com o id
 ;se ja foi cadastrado perguntar se gostaria de cadastrar como novo exemplar
-cadastrar_livro:
+cadastrar_livro_asm:
     push ebp
     mov  ebp, esp
     push esi
@@ -142,8 +145,6 @@ cadastrar_livro:
 
     jmp .loop_valida_isbn ;proxima posição
 
-   
-   
 .verifica_tamanho:
     cmp ecx, 13
     jne .isbn_invalido 
@@ -153,13 +154,13 @@ cadastrar_livro:
     call buscar_livro_por_isbn_asm
 
     cmp eax, 0
-    je .livro_inedito
+    je .novo_livro
 
     ;livro existe
     mov ecx, [esi + OFF_QUANT]
     add [eax + OFF_QUANT], ecx
 
-    jmp sucesso_global
+    jmp .fim_sucesso
 
 .novo_livro:
     ;*if nome é valido?
@@ -169,7 +170,7 @@ cadastrar_livro:
     call validar_char
 
     cmp eax, 1
-    jne nome_invalido ;if não for letra 
+    jne .nome_invalido ;if não for letra 
 
     ;*if o autor é valido?
     mov edi, esi
@@ -178,34 +179,60 @@ cadastrar_livro:
     call validar_char
 
     cmp eax, 1
-    jne nome_invalido ;reaproveitando a logica para não criar uma mensagem para o autor
+    jne .nome_invalido ;reaproveitando a logica para não criar uma mensagem para o autor
     
-    jmp sucesso_global ;?fim
+    ;!atualiza quantidade
+    mov eax, [total_livros]
+    imul eax, LIVRO_SIZE
+    add eax, banco_livro
+
+    mov edi, eax ;destino
+    mov ecx, LIVRO_SIZE ;quantidade
+    rep movsb ;o procesador copia tudo automaticamente
+
+    inc dword [total_livros]
+
+    jmp .fim_sucesso
 
 ;!ERROS / RETORNOS
 .isbn_invalido:
     push msg_isbn_invalido
-    jmp erro_global
+    mov eax, 0
+    jmp .fim
 .nome_invalido:
     push msg_nome_invalido
-    jmp erro_global
+    mov eax, 0
+    jmp .fim
 
+.fim_sucesso:
+    mov eax, 1
+.fim:
+    pop ebx
+    pop edi
+    pop esi
+    mov esp, ebp
+    pop ebp
+    ret
 empres_verif_alu_asm:
-    push ebp
+    push ebp ;prologo
     mov  ebp, esp
-    push esi
-    push edi
     push ebx
 
     mov eax, [ebp + 8]
-    mov edx, [total_alunos]
+    
+    ;*if matricula compativel 
+    cmp eax, 100000 ;Se for letra (0) ou número pequeno, morre aqui.
+    jl erro_global
+    cmp eax, 999999 ;Se for muito grande morre aqui
+    jg erro_global
+
+    mov edx, [total_alunos] ;total
     cmp edx, 0
-    je .nao_encontrado
+    je .nao_encontrado ;if banco vazio
 
     mov ebx, banco_aluno
 
 .loop_busca_aluno:
-
     mov ecx, [ebx + OFF_MATR]
 
     cmp eax, ecx ;é a matricula que o C pediu?
@@ -216,7 +243,7 @@ empres_verif_alu_asm:
     jnz .loop_busca_aluno
 .nao_encontrado:
     ; Varreu tudo e não achou
-    mov eax, 0                 
+    mov eax, 0 ;return 0            
     jmp .fim
 
 .encontrado:
@@ -224,9 +251,24 @@ empres_verif_alu_asm:
     
 .fim:
     ; --- EPÍLOGO ---
-    pop edx
-    pop ecx
     pop ebx
+    mov esp, ebp
+    pop ebp
+    ret
+
+empres_verif_liv_asm:
+    push ebp
+    mov ebp, esp
+    push esi
+    
+    mov esi, [ebp + 8]
+
+    call buscar_livro_por_isbn_asm
+
+    ;if eax = 0 não encontrado
+    ;if encontrado retornamos pois eax tem o ponteiro para o livro
+
+    pop esi
     mov esp, ebp
     pop ebp
     ret

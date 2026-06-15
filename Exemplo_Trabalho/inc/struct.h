@@ -2,11 +2,19 @@
 #define STRUCT_H
 #define MAX 50
 
+typedef struct{
+    //Codigo mundial de identificação de livros 13 digitos
+    char ISBN[14]; //* tratar como char ja que um int cabe no maximo 10 numeros
+    char nome[MAX];
+    char autor[MAX];
+    unsigned int quantidade;
+} Livro;
+
 typedef struct {
     Livro *livro_alugado;             //ponteiro para livro
     //dados do emprestimo
     char data_emprestimo[11];
-    int data_devolucao[11];
+    char data_devolucao[11];
 } Emprestimo;
 
 typedef struct {
@@ -18,14 +26,6 @@ typedef struct {
     unsigned int qtd_emprestimos;
     Emprestimo *emprestimo_aluno[5]; //ponteiros de emprestimos
 } Aluno;
-
-typedef struct{
-    //Codigo mundial de identificação de livros 13 digitos
-    char ISBN[14]; //* tratar como char ja que um int cabe no maximo 10 numeros
-    char nome[MAX];
-    char autor[MAX];
-    unsigned int quantidade;
-} Livro;
 
 extern Aluno banco_aluno[50];
 extern unsigned int total_alunos;

@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdbool.h>
-#include "struct.h"
 #include "cadastrar.h"
-extern int cadastrar_aluno_asm(Aluno *temp);
-extern int cadastrar_livro_asm(Livro *temp);
+
+extern int    cadastrar_aluno_asm(Aluno *temp);
+extern int    cadastrar_livro_asm(Livro *temp);
 extern Aluno* empres_verif_alu_asm(unsigned int matricula);
 extern Livro* empres_verif_liv_asm(char* isbn);
 
@@ -57,7 +57,6 @@ void menu_cadastrar_livro() {
 
     //! NOME DO LIVRO
     printf("Digite o nome do livro: \n");
-    // Assumindo que MAX é 50. Se for outro valor, ajuste o %49
     scanf(" %49[^\n]", temp.nome); 
     while ((c = getchar()) != '\n' && c != EOF); 
 

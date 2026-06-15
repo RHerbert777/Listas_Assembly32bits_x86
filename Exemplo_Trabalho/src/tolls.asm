@@ -1,4 +1,4 @@
-%include "struct.inc"
+%include "struct_asm.inc"
 
 section .data
     fmt_str     db  "%s", 0
@@ -69,7 +69,7 @@ validar_char:
 
 .proxima_letra:
     inc edi ;incrementa ponteiro
-    jmp .loop_valida_nome
+    jmp validar_char
 
 .char_ok:
     mov eax, 1
