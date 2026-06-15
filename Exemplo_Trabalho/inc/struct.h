@@ -3,10 +3,10 @@
 #define MAX 50
 
 typedef struct {
-    unsigned int matricula_aluno;
-    int id_livro;
-    int data_emprestimo;
-    int data_devolucao;
+    Livro *livro_alugado;             //ponteiro para livro
+    //dados do emprestimo
+    char data_emprestimo[11];
+    int data_devolucao[11];
 } Emprestimo;
 
 typedef struct {
@@ -15,18 +15,25 @@ typedef struct {
     char endereco[MAX];
     char telefone[12];
 
-    Emprestimo emprestimo_aluno[5]; //esprestimos embutido em aluno
+    unsigned int qtd_emprestimos;
+    Emprestimo *emprestimo_aluno[5]; //ponteiros de emprestimos
 } Aluno;
 
 typedef struct{
-    int ISBN; //Codigo mundial de identificação de livros 13 digitos
+    //Codigo mundial de identificação de livros 13 digitos
+    char ISBN[14]; //* tratar como char ja que um int cabe no maximo 10 numeros
     char nome[MAX];
     char autor[MAX];
-    int quantidade;
+    unsigned int quantidade;
 } Livro;
 
-Aluno alunos[MAX];
-Livro qtd[MAX];
+extern Aluno banco_aluno[50];
+extern unsigned int total_alunos;
 
+extern Livro banco_livro[50];
+extern unsigned int total_livros;
+
+extern Emprestimo banco_emprestimo[250]; // 50 alunos * 5 emprestimos maximos
+extern unsigned int total_emprestimos_gerais;
 
 #endif

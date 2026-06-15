@@ -11,15 +11,18 @@ section .text
     extern printf
     extern banco_aluno ;exportando as variaveis do c    
     extern total_alunos
-    
+
     ;funçoes padroes de erro e sucesso
     extern erro_global
     extern sucesso_global
+    extern validar_char
+    ;função de busca de livro apartir de string no banco
+    extern buscar_livro_por_isbn_asm
 
     global cadastrar_aluno_asm
     global cadastrar_livro
     global cadastrar_emprestimo
-    
+    global empres_verif_alu_asm
 ;retorna true 1 se o temporario é posivel ser cadastrado
 ;levamos em consideração que pode existir alguem com o mesmo nome porem com matricula diferente
 ;levamos em conta que alguem pode morar no mesmo endereço que outra pessoa
@@ -52,48 +55,23 @@ cadastrar_aluno_asm:
     cmp eax, edx
     je .aluno_existe ;como tratamos como inteiro fica facil verificar
 
-    add ebx, STRUCT_SIZE ;pula para proximo aluno
+    add ebx, LIVRO_SIZE ;pula para proximo aluno
     dec ecx
     jnz .loop_busca ;se existe aluno continua
 
     ;?NOME ----------
     ;*if existe numeros, nome invalido
 .gambiara:
-    mov edi, esi
+    mov edi, esi     ;parte esencial para a nossa função
     add edi, OFF_NOME
 
-.loop_valida_nome:
-    mov al, byte [edi] ;puxamos 1byte uma letra
+    call validar_char
 
-    cmp al, 0 
-    je .nome_ok ;se chagamos no final então o nome esta ok
+    ;*if nome valido continue
+    cmp eax, 1
+    jne .nome_invalido
 
-    ;É espaço?
-    cmp al, ' '
-    je .proxima_letra
-
-    ;É menor que 'A' (65) ? 
-    cmp al, 'A'                 
-    jl .nome_invalido
-
-    cmp al, 'Z'
-    jle .proxima_letra
-
-    ;É menor que 'a' (97)?
-    cmp al, 'a'
-    jl .nome_invalido
-
-    cmp al, 'z'
-    jle .proxima_letra
-
-    jmp .nome_invalido ;maior que z
-
-.proxima_letra:
-    inc edi ;incrementa ponteiro
-    jmp .loop_valida_nome
-.nome_ok: 
     ;?TELEFONE ---------------
-
     ;*if usuario digitou letra 
     mov edi, esi ;endereço base
     add edi, OFF_TELEFONE
@@ -131,3 +109,124 @@ cadastrar_aluno_asm:
 ;uma primeira identificação para saber se o livro ja foi cadastrado com o id
 ;se ja foi cadastrado perguntar se gostaria de cadastrar como novo exemplar
 cadastrar_livro:
+    push ebp
+    mov  ebp, esp
+    push esi
+    push edi
+    push ebx
+    
+    mov esi, [ebp + 8]
+
+    ;!ISBN
+    ;*if é somente Numeros? continua 
+    ;* if passou os 13 numeros? continua
+    mov edi, esi ; EDI aponta para temp.ISBN (Offset 0)
+    mov ecx, 0 
+.loop_valida_isbn:
+
+    mov al, byte [edi + ecx] ;ecx como deslocamento
+    
+    cmp al, 0
+    je .verifica_tamanho ; chegou a zero verificar tamanho
+
+    cmp al, '0'
+    jl .isbn_invalido
+
+    cmp al, '9'
+    jg .isbn_invalido
+
+    inc ecx ;se passou nos filtros é um numero valido
+
+    cmp ecx, 14
+    jge .isbn_invalido
+
+    jmp .loop_valida_isbn ;proxima posição
+
+   
+   
+.verifica_tamanho:
+    cmp ecx, 13
+    jne .isbn_invalido 
+    ;* if existe esse ISBN? jmp para fim, incrementa no quantidade
+    ;! ALGORITIMO DE ESTOQUE
+
+    call buscar_livro_por_isbn_asm
+
+    cmp eax, 0
+    je .livro_inedito
+
+    ;livro existe
+    mov ecx, [esi + OFF_QUANT]
+    add [eax + OFF_QUANT], ecx
+
+    jmp sucesso_global
+
+.novo_livro:
+    ;*if nome é valido?
+    mov edi, esi     ;parte esencial para a nossa função
+    add edi, OFF_NOME_LVR
+
+    call validar_char
+
+    cmp eax, 1
+    jne nome_invalido ;if não for letra 
+
+    ;*if o autor é valido?
+    mov edi, esi
+    add edi, OFF_AUTOR
+
+    call validar_char
+
+    cmp eax, 1
+    jne nome_invalido ;reaproveitando a logica para não criar uma mensagem para o autor
+    
+    jmp sucesso_global ;?fim
+
+;!ERROS / RETORNOS
+.isbn_invalido:
+    push msg_isbn_invalido
+    jmp erro_global
+.nome_invalido:
+    push msg_nome_invalido
+    jmp erro_global
+
+empres_verif_alu_asm:
+    push ebp
+    mov  ebp, esp
+    push esi
+    push edi
+    push ebx
+
+    mov eax, [ebp + 8]
+    mov edx, [total_alunos]
+    cmp edx, 0
+    je .nao_encontrado
+
+    mov ebx, banco_aluno
+
+.loop_busca_aluno:
+
+    mov ecx, [ebx + OFF_MATR]
+
+    cmp eax, ecx ;é a matricula que o C pediu?
+    je .encontrado
+
+    add ebx, ALUNO_SIZE
+    dec edx
+    jnz .loop_busca_aluno
+.nao_encontrado:
+    ; Varreu tudo e não achou
+    mov eax, 0                 
+    jmp .fim
+
+.encontrado:
+    mov eax, ebx ; Retorna o PONTEIRO BASE do aluno no EAX
+    
+.fim:
+    ; --- EPÍLOGO ---
+    pop edx
+    pop ecx
+    pop ebx
+    mov esp, ebp
+    pop ebp
+    ret
