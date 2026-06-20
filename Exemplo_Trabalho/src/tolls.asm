@@ -1,7 +1,6 @@
 %include "struct_asm.inc"
 
 section .data
-    fmt_str     db  "%s", 0
     msg_sucesso db  "cadastrado realizado - [asm]", 10, 0
     msg_ERRO    db  "Erro ao cadastrar aluno!", 10, 0
 
@@ -11,37 +10,13 @@ section .text
     extern total_livros
 
     ; Exportando os rótulos para outros arquivos usarem
-    global erro_global
-    global sucesso_global
     global buscar_livro_por_isbn_asm
     global validar_char
-erro_global:
-    push fmt_str
-    call printf
-    add esp, 8
-    
-    mov eax, 0          ; Retorna 0 para o C
-    jmp epilogo_comum
-
-
-sucesso_global:
-    push msg_sucesso
-    push fmt_str
-    call printf
-    add esp, 8
-    
-    mov eax, 1          ; Retorna 1 para o C
-
-epilogo_comum:
-    pop ebx 
-    pop edi     
-    pop esi
-      
-    mov esp, ebp
-    pop ebp     
-    ret
-;Espera o ponteiro base da struct em edi + off do char
+;! oq a função espera?
 validar_char:
+    enter 0,0
+    push edi
+.loop_letras:
     mov al, byte [edi] ;puxamos 1byte uma letra
 
     cmp al, 0 
@@ -69,24 +44,30 @@ validar_char:
 
 .proxima_letra:
     inc edi ;incrementa ponteiro
-    jmp validar_char
+    jmp .loop_letras
 
 .char_ok:
     mov eax, 1
-    ret
+    jmp .fim
 
 .char_invalido:
     mov eax, 0
+.fim:
+    pop edi
+    leave
     ret
 ; ideia base, implementamos a busca de string da biblioteca do c
 ; recebe o livro temporario que queremos verificar em ESI
 ; retorna o ponteiro para o livro encontrado ou 0 se não existe esse livro
 ;! vamos reaproveitar em buscas e listagem de livros
 buscar_livro_por_isbn_asm:
-    ;proteger a pilha
+    enter 0,0
     push ebx
     push ecx
     push edx
+    push esi
+    
+    mov esi, [ebp + 8] ;ponteiro base
 
     mov edx, [total_livros]
     cmp edx, 0
@@ -118,7 +99,9 @@ buscar_livro_por_isbn_asm:
 .nao_encontrado:
     mov eax, 0
 .fim_busca:
-    pop edx ;devolve pilha
+    pop esi
+    pop edx 
     pop ecx
     pop ebx
+    leave
     ret

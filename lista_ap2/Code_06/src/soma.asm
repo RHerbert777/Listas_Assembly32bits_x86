@@ -20,6 +20,8 @@ conta_bit:
 
     shr ecx, 1 ;realiza o deslocamento
     adc eax, 0 ;se deslocado gerar flag de cary soma a flag em eax
+    ;o zero do adc é obrigatorio ele faz eax = eax + 0 + flag
+
 
     jmp .loop
 

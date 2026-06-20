@@ -1,15 +1,35 @@
 #include "cadastrar.h"
+/*
+!IDEIAS
+* Um menu semelhante a BBB utilizando chamada de sistema com uma seta <-- 
 
-//!ERROS de execução livro
-//*livro quantidade e ISBN gera segment falt para qualquer coisa diferente de numeros
-//*ao digitar livros com mesma ISBN não consigo encontrar o livro entrar em cadastro 
-//*
 
-//!Açoes 
-//limitar o que pode ser add
-//verificar a função de procurar ISBN
+
+!ERROS de execução alunos
+? Resolver primeiro os problemas dos alunos
+? matricula filtra perfeitamente
+? Telefone perfeito Filtrando letras e quantidade
+? Verificação de telefone não permite digitar letras
+? a verificação por matricula funciona não permite duas matriculas identicas
+? a verificação do nome funciona, não permite nada alem de letras
+
+!livro
+? A identificação do ISBN funciona
+? ISBN segment fault ao colocar letras, mais que 13 ou menos que 13 digitos
+? O livro é encontrado e atualiza quantidade
+
+* O C não esta tratando coretamente os 3 retornos
+* não deve ser posivel add numeros no nome do autor
+* -1 na quantidade gera estouro de memoria, limitar numeros negativos
+
+
+!empretimo
+? a busca pela matricula funciona
+* Não se consegue localizar o livro
+*/
 
 //? Outras: colocar printfs para limpar o teminal da sujeira
+
 extern void menu_cadastrar_aluno();
 extern void menu_cadastrar_livro();
 extern void menu_emprestimos();
@@ -76,7 +96,7 @@ void menu_listar_livros() {
     while ((c = getchar()) != '\n' && c != EOF); 
 }
 
-void menu_devolucao()     { printf("\n[>>] Modulo de Devolucao em construcao...\n"); }
+
 void menu_remover_aluno() { printf("\n[>>] Modulo de Exclusao de Aluno em construcao...\n"); }
 void menu_remover_livro() { printf("\n[>>] Modulo de Exclusao de Livro em construcao...\n"); }
 

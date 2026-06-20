@@ -1,10 +1,12 @@
 #include <stdio.h>
 
-extern void min_max(int a, int b, int c, int *pmin, int *pmax);
+extern int soma_array(int *v, int n);
 
 int main(void) {
-    int mn, mx;
-    min_max(5, 2, 8, &mn, &mx);
-    printf("Min=%d   Max=%d\n", mn, mx);    /* Min=2   Max=8 */
+    int arr[] = {10, 20, 30, 40, 50};
+    
+    printf("Soma : %d\n", soma_array(arr, 5));
+    
     return 0;
+
 }

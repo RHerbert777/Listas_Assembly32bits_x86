@@ -1,73 +1,79 @@
 # ==============================================================================
-# CONFIGURAÇÕES DO COMPILADOR
+# CONFIGURAÇÕES DE COMPILADORES E FLAGS
 # ==============================================================================
 CC = gcc
 ASM = nasm
 
-# Flags do C: Compila em 32 bits, mostra todos os avisos, inclui a pasta inc/
-CFLAGS = -m32 -Wall -Wextra -g -I./inc
+# -m32: Arquitetura 32 bits
+# -g:   Habilita símbolos de debug (CRÍTICO para acharmos o SegFault)
+# -Wall -Wextra: Avisos de compilação
+# -I./inc: Ensina onde estão os arquivos .h
+CFLAGS = -m32 -g -Wall -Wextra -I./inc
 
-# Flags do ASM: Formato ELF 32 bits, debug, inclui a pasta inc/
+# -f elf32: Formato do Linux 32 bits
+# -g: Habilita debug no Assembly
+# -I./inc/: Ensina onde estão os arquivos .inc
 ASMFLAGS = -f elf32 -g -I./inc/
 
-# Flags do Linker (montagem final)
 LDFLAGS = -m32
 
 # ==============================================================================
-# DIRETÓRIOS
+# DIRETÓRIOS DO PROJETO
 # ==============================================================================
 SRC_DIR = src
 INC_DIR = inc
 OBJ_DIR = obj
 BIN_DIR = bin
 
-# Nome do executável final
+# Nome do executável
 TARGET = $(BIN_DIR)/sistema_biblioteca
 
 # ==============================================================================
-# BUSCA DE ARQUIVOS (A Mágica)
+# MAPEAMENTO DE ARQUIVOS E RESOLUÇÃO DE COLISÕES
 # ==============================================================================
-# Encontra todos os .c e .asm dentro da pasta src/
+# Pega todos os arquivos fonte
 C_SRCS = $(wildcard $(SRC_DIR)/*.c)
 ASM_SRCS = $(wildcard $(SRC_DIR)/*.asm)
 
-# Transforma os nomes de src/arquivo.c para obj/arquivo.o
-C_OBJS = $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%.o, $(C_SRCS))
-ASM_OBJS = $(patsubst $(SRC_DIR)/%.asm, $(OBJ_DIR)/%.o, $(ASM_SRCS))
+# Gera os nomes dos objetos com sufixos diferentes para evitar colisão
+# src/cadastrar.c   -> obj/cadastrar_c.o
+# src/cadastrar.asm -> obj/cadastrar_asm.o
+C_OBJS = $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%_c.o, $(C_SRCS))
+ASM_OBJS = $(patsubst $(SRC_DIR)/%.asm, $(OBJ_DIR)/%_asm.o, $(ASM_SRCS))
 
 # ==============================================================================
 # REGRAS DE COMPILAÇÃO
 # ==============================================================================
-# Regra principal (o que roda quando você digita apenas 'make')
 all: $(TARGET)
 
-# Como montar o executável final juntando tudo
+# Linkagem final
 $(TARGET): $(C_OBJS) $(ASM_OBJS)
 	@mkdir -p $(BIN_DIR)
-	@echo "Linkando o executavel..."
+	@echo "[LINKER] Juntando modulos em $@"
 	$(CC) $(LDFLAGS) $^ -o $@
-	@echo "Build completo! Sucesso."
+	@echo "Build concluido com sucesso!"
 
-# Como compilar os arquivos .c em .o
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+# Regra para compilar o C
+$(OBJ_DIR)/%_c.o: $(SRC_DIR)/%.c
 	@mkdir -p $(OBJ_DIR)
-	@echo "Compilando C: $<"
+	@echo "[GCC] Compilando $<"
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Como compilar os arquivos .asm em .o
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.asm
+# Regra para compilar o Assembly
+$(OBJ_DIR)/%_asm.o: $(SRC_DIR)/%.asm
 	@mkdir -p $(OBJ_DIR)
-	@echo "Compilando ASM: $<"
+	@echo "[NASM] Compilando $<"
 	$(ASM) $(ASMFLAGS) $< -o $@
 
 # ==============================================================================
-# UTILITÁRIOS
+# COMANDOS AUXILIARES
 # ==============================================================================
-# Limpa os arquivos compilados (make clean)
 clean:
-	@echo "Limpando arquivos compilados..."
+	@echo "Limpando diretorios obj/ e bin/..."
 	rm -rf $(OBJ_DIR)/*.o $(BIN_DIR)/*
 
-# Compila e já executa o programa na sequência (make run)
 run: all
-	@echo "Iniciando o sistema...\
+	@echo "Iniciando sistema...\n"
+	@./$(TARGET)
+
+.PHONY: all clean run

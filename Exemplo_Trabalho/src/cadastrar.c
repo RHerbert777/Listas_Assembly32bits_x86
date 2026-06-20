@@ -10,6 +10,7 @@ extern Livro* empres_verif_liv_asm(char* isbn);
 //fazemos a implementação em c e pasamos o temp para o asembly
 //faremos o tratamento dos dados no assembly
 void menu_cadastrar_aluno(){
+    printf("\e[H\e[2J");
     int c; //variavel de limpeza
     Aluno temp = {0};//temporaria pasada para asm
     
@@ -47,6 +48,7 @@ void menu_cadastrar_aluno(){
 }
 
 void menu_cadastrar_livro() {
+    printf("\e[H\e[2J");
     int c; // Variável de limpeza do buffer
     Livro temp = {0}; // Inicialização zerada vital para o ASM!
     
@@ -79,7 +81,18 @@ void menu_cadastrar_livro() {
         printf("Erro no cadastro, cadastro invalido.\n");
     }
 }
-
+// Função que o Assembly vai chamar
+int confirmar_atualizacao() {
+    int resp, c;
+    printf("\n[!] O ISBN digitado ja existe na biblioteca.\n");
+    printf("Deseja adicionar as novas unidades ao estoque existente? (1-Sim / 0-Nao): ");
+    scanf("%d", &resp);
+    
+    // Limpeza padrão do buffer
+    while ((c = getchar()) != '\n' && c != EOF);
+    
+    return (resp == 1) ? 1 : 0;
+}
 //ISBN verifica se existe livro com essa ISBN e quantidade > 0 
 //se sim setamos a data de entrega e data de devolução em emprestimos e alumo recebe o ponteiro para emprestimos e emprestimos
 //recebe o ponteiro para o ISBN do livro 
