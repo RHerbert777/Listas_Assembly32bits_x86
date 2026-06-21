@@ -4,6 +4,7 @@
 
 typedef struct{
     //Codigo mundial de identificação de livros 13 digitos
+    unsigned int ativo;
     char ISBN[14]; //* tratar como char ja que um int cabe no maximo 10 numeros
     char nome[MAX];
     char autor[MAX];
@@ -11,6 +12,7 @@ typedef struct{
 } Livro;
 
 typedef struct {
+    unsigned int ativo;
     Livro *livro_alugado;             //ponteiro para livro
     //dados do emprestimo
     char data_emprestimo[11];
@@ -18,12 +20,13 @@ typedef struct {
 } Emprestimo;
 
 typedef struct {
+    unsigned int ativo;
     unsigned int matricula; //Contador começando com 1, vai incrementando
     char nome[MAX];
     char endereco[MAX];
     char telefone[12];
 
-    unsigned int qtd_emprestimos;
+    unsigned int qtd_emprestimos; //informa quanto emprestimos ativos aluno possui
     Emprestimo *emprestimo_aluno[5]; //ponteiros de emprestimos
 } Aluno;
 

@@ -52,17 +52,21 @@ cadastrar_aluno_asm:
     ;*if matricula ja existe 
     mov ecx, [total_alunos] 
     cmp ecx, 0
-    je .gambiara 
+    je .gambiara ;if banco vazio pula direto
     
     mov ebx, banco_aluno ;endereço base 
 .loop_busca:
-    mov edx, [ebx + OFF_MATR]
-    cmp eax, edx
-    je .aluno_existe ;como tratamos como inteiro fica facil verificar
+    cmp dword [ebx + OFF_ALU_ATIVO], 1  ; Lê a flag no byte 0
+    jne .proximo ;if = 0 aluno desativado
 
-    add ebx, ALUNO_SIZE ;pula para proximo aluno
+    mov edx, [ebx + OFF_MATR] ;comparamos matricula
+    cmp eax, edx
+    je .aluno_existe ;se existe aluno continua
+
+.proximo:
+    add ebx, ALUNO_SIZE
     dec ecx
-    jnz .loop_busca ;se existe aluno continua
+    jnz .loop_busca
 
     ;?NOME ----------
     ;*if existe numeros, nome invalido
@@ -151,7 +155,7 @@ cadastrar_livro_asm:
     ;!ISBN
     ;*if é somente Numeros? continua 
     ;* if passou os 13 numeros? continua
-    mov edi, esi ; EDI aponta para temp.ISBN (Offset 0)
+    lea edi, [esi + OFF_ISBN] ; EDI aponta para temp.ISBN
     mov ecx, 0 
 .loop_valida_isbn:
 
@@ -261,47 +265,6 @@ cadastrar_livro_asm:
     pop ebx
     pop edi
     pop esi
-    leave
-    ret
-
-empres_verif_alu_asm:
-    enter 0,0
-    push ebx
-
-    mov eax, [ebp + 8]
-    
-    ;*if matricula compativel 
-    cmp eax, 100000 ;Se for letra (0) ou número pequeno, morre aqui.
-    jl .fim
-    cmp eax, 999999 ;Se for muito grande morre aqui
-    jg .fim
-
-    mov edx, [total_alunos] ;total
-    cmp edx, 0
-    je .nao_encontrado ;if banco vazio
-
-    mov ebx, banco_aluno
-
-.loop_busca_aluno:
-    mov ecx, [ebx + OFF_MATR]
-
-    cmp eax, ecx ;é a matricula que o C pediu?
-    je .encontrado
-
-    add ebx, ALUNO_SIZE
-    dec edx
-    jnz .loop_busca_aluno
-.nao_encontrado:
-    ; Varreu tudo e não achou
-    mov eax, 0 ;return 0            
-    jmp .fim
-
-.encontrado:
-    mov eax, ebx ; Retorna o PONTEIRO BASE do aluno no EAX
-    
-.fim:
-    ; --- EPÍLOGO ---
-    pop ebx
     leave
     ret
 
