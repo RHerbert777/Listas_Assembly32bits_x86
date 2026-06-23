@@ -6,7 +6,7 @@ extern Aluno* buscar_aluno_por_matricula_asm(unsigned int matricula);
 extern Livro* buscar_livro_por_isbn_asm(char* isbn);
 extern int    verifica_pendencia_aluno_asm(Aluno* aluno_alvo);
 extern int    verifica_pendencia_livro_asm(Livro* livro_alvo);
-
+extern int    comparar_strings_asm(char* str1, char* str2);
 //busacamos o aluno, procuramos o emprestimo especifico dentre os 5 posiveis 
 //verificamos se é compativel com o que o usuario digitou
 //desativamos o emprestimo e removemos o ponteiro dele em aluno 
@@ -46,7 +46,8 @@ void menu_devolucao() {
             if (aluno_encontrado->emprestimo_aluno[i] != NULL) {
                 
                 // Pula para o Livro e verifica se o ISBN bate com o que foi digitado
-                if (strcmp(aluno_encontrado->emprestimo_aluno[i]->livro_alugado->ISBN, isbn) == 0) {
+                //! Modularizar essa parte de verificar o ISBN para o NASM
+                if (comparar_strings_asm(aluno_encontrado->emprestimo_aluno[i]->livro_alugado->ISBN, isbn) == 1) {
                     //Devolvemos 1 para o estoque na prateleira
                     aluno_encontrado->emprestimo_aluno[i]->livro_alugado->quantidade++;
 
@@ -70,10 +71,14 @@ void menu_devolucao() {
 
         if (devolvido == 0) {
             printf("[-] Falha: O aluno nao possui nenhum emprestimo ativo com este ISBN.\n");
+            printf("Pressione [ENTER] para voltar ao menu...");
+            while ((c = getchar()) != '\n' && c != EOF); 
         }
 
     } else {
         printf("[-] Falha: Aluno nao encontrado no sistema.\n");
+        printf("Pressione [ENTER] para voltar ao menu...");
+        while ((c = getchar()) != '\n' && c != EOF); 
     }
 }
 
@@ -102,6 +107,10 @@ void menu_remover_livro() {
     // Se a busca falhou ou o livro já estava deletado (ativo == 0)
     if (livro_alvo == NULL || livro_alvo->ativo == 0) {
         printf("[-] Falha: Livro nao encontrado no catalogo.\n");
+        
+        printf("Pressione [ENTER] para voltar ao menu...");
+        while ((c = getchar()) != '\n' && c != EOF);
+        
         return;
     }
     
@@ -110,10 +119,14 @@ void menu_remover_livro() {
     if (tem_pendencia == 1) {
         printf("[-] OPERACAO BLOQUEADA! Nao e possivel excluir este livro.\n");
         printf("    Existem copias atualmente alugadas. Aguarde a devolucao.\n");
+        printf("Pressione [ENTER] para voltar ao menu...");
+        while ((c = getchar()) != '\n' && c != EOF); 
     } else {
         // 3. Exclusão Lógica!
         livro_alvo->ativo = 0;
         printf("[+] Sucesso! O livro foi removido do catalogo.\n");
+        printf("Pressione [ENTER] para voltar ao menu...");
+        while ((c = getchar()) != '\n' && c != EOF); 
     }
 }
 //Buscamos na variavel aluno quntidade de emprestimos ativos, se 0 podemos desativar o cadastro
@@ -136,17 +149,23 @@ void menu_remover_aluno() {
     // Se a busca falhou ou o aluno já estava deletado logicamente
     if (aluno_alvo == NULL || aluno_alvo->ativo == 0) {
         printf("[-] Falha: Aluno nao encontrado no sistema.\n");
+        
+        printf("Pressione [ENTER] para voltar ao menu...");
+        while ((c = getchar()) != '\n' && c != EOF);        
+        
         return;
     }
 
     int status = verifica_pendencia_aluno_asm(aluno_alvo);
 
-    // 3. O C apenas traduz o resultado para a tela do usuário
     if (status == 1) {
         printf("[-] OPERACAO BLOQUEADA! Nao e possivel excluir este aluno.\n");
-        // O C ainda pode ler a variável para exibir o erro detalhado:
         printf("    O aluno possui %u livro(s) pendente(s) para devolucao.\n", aluno_alvo->qtd_emprestimos);
+        printf("Pressione [ENTER] para voltar ao menu...");
+        while ((c = getchar()) != '\n' && c != EOF);        
     }else {
         printf("[+] Sucesso! O cadastro do aluno foi removido do sistema.\n");
+        printf("Pressione [ENTER] para voltar ao menu...");
+        while ((c = getchar()) != '\n' && c != EOF);
     }
 }

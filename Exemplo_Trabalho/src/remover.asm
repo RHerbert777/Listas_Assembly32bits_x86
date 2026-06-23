@@ -10,7 +10,7 @@ section .text
     extern total_emprestimos_gerais
     extern banco_emprestimo
 
-;buscamos no banco emprestimos se existe algum emprestimo atrelado ao livro  
+; Buscamos no banco emprestimos se existe algum emprestimo atrelado ao livro  
 ; Retorna: 1 (Bloqueado/Pendência), 0 (Livre para excluir)
 verifica_pendencia_livro_asm:
     enter 0,0
@@ -51,13 +51,14 @@ verifica_pendencia_livro_asm:
     pop ebx
     leave
     ret
+;verificamos a quantidade de emprestimos que o aluno possui
 verifica_pendencia_aluno_asm:
     enter 0,0
     push ebx
 
     mov ebx, [ebp + 8];ptr aluno
 
-    ;verificamos quantidade
+    ;verificamos quantidade de emprestimos
     mov eax, [ebx + OFF_QTD_EMP]
     cmp eax, 0
     jg .bloqueado ;if != 0 posui pendencias

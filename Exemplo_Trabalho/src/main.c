@@ -1,17 +1,24 @@
 #include "cadastrar.h"
 #include "remover.h"
 #include "read.h"
+#include "editar.h"
 
 /*
 !IDEIAS
-* Um menu semelhante a BBB utilizando chamada de sistema com uma seta <-- 
 
 !ERROS
 !livro
-? O C não esta tratando coretamente os 3 retornos
-
 * não deve ser posivel add numeros no nome do autor
 * -1 na quantidade gera estouro de memoria, limitar numeros negativos
+
+* Não esta sendo printado os livros alugados na busca por aluno, para garantir não ficar um menu
+* gigante vamos limitar a 5 alunos que podem ser impresos e seus livros.
+
+* Padronizar a tela de alunos encontrados
+
+* realocar as funçoes de tolls para cada função asm caracteristica
+
+* segment faul na busca de alunos
 
 */
 
@@ -38,20 +45,21 @@ int main() {
             printf("\nEncerrando o sistema de biblioteca...\n");
             break; // Sai do while(1) e finaliza o programa
         }
-
+        //printf("\033[2J\033[1;1H");
         switch (opcao) {
             case 1: // Listagem e Consultas
                 scan_sub_opcao(opcao, &sub_opcao);
                 switch (sub_opcao) {
                     case 1: menu_listar_livros(); break;
                     case 2: menu_listar_alunos(); break;
-                    // case 3: menu_buscar_aluno(); break;  // IGNORADO POR ENQUANTO
+                    case 3: menu_buscar_aluno();  break;
+                    case 4: menu_buscar_livro();  break;
                     case 0: continue; 
                     default: printf("\nOpcao invalida!\n");
                 }
                 break;
 
-            case 2: // Cadastros (Create)
+            case 2: // Cadastros
                 scan_sub_opcao(opcao, &sub_opcao);
                 switch (sub_opcao) {
                     case 1: menu_cadastrar_aluno(); break;
@@ -71,23 +79,11 @@ int main() {
                 }
                 break; 
 
-            case 4: // Edicao (Update)
-                scan_sub_opcao(opcao, &sub_opcao);
-                switch (sub_opcao) {
-                    case 1: 
-                        // menu_editar_aluno();
-                        printf("\n[!] Modulo de edicao de aluno em construcao...\n");
-                        break;
-                    case 2: 
-                        // menu_editar_livro();
-                        printf("\n[!] Modulo de edicao de livro em construcao...\n");
-                        break;
-                    case 0: continue;
-                    default: printf("\nOpcao invalida!\n");
-                }
+            case 4: // Edicao 
+                menu_editar();
                 break;
 
-            case 5: // Exclusao (Delete)
+            case 5: // Exclusao 
                 scan_sub_opcao(opcao, &sub_opcao);
                 switch (sub_opcao) {
                     case 1: menu_remover_aluno(); break;

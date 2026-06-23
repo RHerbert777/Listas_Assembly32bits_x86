@@ -2,7 +2,7 @@
 
 section .data
     msg_sucesso db  "cadastrado realizado - [asm]", 10, 0
-    msg_ERRO    db  "Erro ao cadastrar aluno!", 10, 0
+    msg_ERRO    db  "Erro ao cadastrar aluno! - [asm]", 10, 0
 
 section .text
     extern printf
@@ -15,6 +15,7 @@ section .text
     global buscar_livro_por_isbn_asm
     global buscar_aluno_por_matricula_asm
     global validar_char
+    
 
 ;Função espera em esi o char que gostariamos de verificar
 validar_char:
@@ -113,39 +114,39 @@ buscar_livro_por_isbn_asm:
     ret
 
 buscar_aluno_por_matricula_asm:
-    enter 0,0
+    push ebp
+    mov  ebp, esp
     push ebx
     push ecx
     push edx
 
-    mov edx, [ebp + 8]
+    mov edx, [ebp + 8]          ; matrícula buscada
 
-    ; 2. Verifica se existem alunos cadastrados
     mov ecx, [total_alunos]
-    cmp ecx, 0
-    je .nao_encontrado
+    test ecx, ecx
+    jz  .nao_encontrado
 
-    ;  Prepara a varredura
     mov ebx, banco_aluno
 
 .loop_busca:
     cmp dword [ebx + OFF_MATR], edx
-    je .encontrado ;aluno encontrado
+    je  .encontrado
 
-    add ebx, ALUNO_SIZE     ; Avança os bytes exatos de 1 aluno
+    add ebx, ALUNO_SIZE
     dec ecx
-    jnz .loop_busca         ; Repete até acabar o contador (ECX)
+    jnz .loop_busca
 
 .nao_encontrado:
-    mov eax, 0
+    xor eax, eax
     jmp .fim
 
 .encontrado:
-    mov eax, ebx 
+    mov eax, ebx
 
 .fim:
     pop edx
     pop ecx
     pop ebx
-    leave
+    pop ebp
     ret
+

@@ -74,7 +74,7 @@ cadastrar_aluno_asm:
     mov edi, esi     ;parte esencial para a nossa função
     add edi, OFF_NOME
 
-    call validar_char
+    call validar_char ;verifica se nome valido
 
     ;*if nome valido continue
     cmp eax, 1
@@ -100,7 +100,6 @@ cadastrar_aluno_asm:
     jmp .loop_valida_telefone
 .telefone_ok:
     mov eax, 1
-    
     jmp .fim;função externa
 
 ;*ERRO E RETORNOS
