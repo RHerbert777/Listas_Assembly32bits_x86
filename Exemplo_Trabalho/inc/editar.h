@@ -6,7 +6,7 @@
 
 extern Aluno* buscar_aluno_por_matricula_asm(unsigned int matricula);
 extern Livro* buscar_livro_por_isbn_asm(char* isbn);
-extern int comparar_strings_asm(char* str1, char* str2);
+extern int    comparar_strings_asm(char* str1, char* str2);
 
 extern int atualiza_nome_asm(Aluno* aluno, char* novo_nome);
 extern int atualiza_telefone_asm(Aluno* aluno, char* novo_telefone);

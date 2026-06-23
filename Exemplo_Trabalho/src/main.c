@@ -16,13 +16,8 @@
 
 * Padronizar a tela de alunos encontrados
 
-* realocar as funçoes de tolls para cada função asm caracteristica
-
-* segment faul na busca de alunos
-
 */
 
-//? Outras: colocar printfs para limpar o teminal da sujeira
 //? especificação mais detalhada do que pode ser digitado
 
 Aluno banco_aluno[50];
@@ -45,7 +40,6 @@ int main() {
             printf("\nEncerrando o sistema de biblioteca...\n");
             break; // Sai do while(1) e finaliza o programa
         }
-        //printf("\033[2J\033[1;1H");
         switch (opcao) {
             case 1: // Listagem e Consultas
                 scan_sub_opcao(opcao, &sub_opcao);

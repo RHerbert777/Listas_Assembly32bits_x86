@@ -1,10 +1,5 @@
 #include "read.h"
 
-extern int verificar_prefixo_asm(char* texto_banco, char* texto_busca);
-extern Aluno* buscar_aluno_por_matricula_asm(unsigned int matricula);
-extern Livro* obter_livro_emprestado_asm(Aluno* aluno, int indice);
-extern int    comparar_strings_asm(char* str1, char* str2);
-extern Livro* buscar_livro_por_isbn_asm(char* isbn);
 void scan_opcao(int *opcao) {
     int c;
     printf("\n========================================\n");
@@ -245,6 +240,7 @@ int buscar_livros_por_nome(char* nome_busca, Livro* resultados[]) {
 }
 
 void menu_buscar_livro() {
+    int c;
     int escolha;
     
     Livro* resultados[50]; 
@@ -253,28 +249,20 @@ void menu_buscar_livro() {
     printf("\n========================================\n");
     printf("            BUSCAR LIVRO                \n");
     printf("========================================\n");
-    printf("1. Buscar por ISBN (Exata)\n");
-    printf("2. Buscar por Titulo (Prefixo/Letra)\n");
+    printf("[1]. Buscar por ISBN \n");
+    printf("[2]. Buscar por Titulo \n");
     printf("Escolha o metodo de busca: ");
     scanf("%d", &escolha);
     
-    // Limpa o buffer do scanf
-    int _limpa; while ((_limpa = getchar()) != '\n' && _limpa != EOF);
+    while ((c = getchar()) != '\n' && c != EOF);
 
-    // ==========================================
-    // ETAPA 1: LÓGICA DE BUSCA (Preencher o vetor)
-    // ==========================================
     if (escolha == 1) {
         char isbn_busca[14];
         printf("Digite o ISBN (13 digitos): ");
         fgets(isbn_busca, 14, stdin);
         
-        // Forma mais segura e limpa de tirar o \n do fgets
         isbn_busca[strcspn(isbn_busca, "\n")] = '\0';
 
-        // =========================================================
-        // O NASM assume o controle: Varre o banco e devolve o ponteiro
-        // =========================================================
         Livro* livro_encontrado = buscar_livro_por_isbn_asm(isbn_busca);
 
         if (livro_encontrado != NULL && livro_encontrado->ativo == 1) {
@@ -297,10 +285,7 @@ void menu_buscar_livro() {
         PAUSAR_E_LIMPAR();
         return;
     }
-
-    // ==========================================
-    // ETAPA 2: CAMADA DE APRESENTAÇÃO (Imprimir o vetor)
-    // ==========================================
+    //impresão
     if (qtd_encontrados == 0) {
         printf("\n[-] Nenhum livro correspondente encontrado no sistema.\n");
     } else {

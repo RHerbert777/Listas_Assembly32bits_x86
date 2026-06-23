@@ -1,5 +1,4 @@
 #include "cadastrar.h"
-
 //fazemos a implementação em c e pasamos o temp para o asembly
 //faremos o tratamento dos dados no assembly
 void menu_cadastrar_aluno(){

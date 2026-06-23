@@ -1,7 +1,6 @@
 %include "struct_asm.inc" 
 section .data
   
-
 section .text
     extern printf
     global verifica_pendencia_livro_asm

@@ -9,84 +9,120 @@ global atualiza_titulo_livro_asm
 global atualiza_autor_livro_asm
 global atualiza_quantidade_livro_asm
 
-extern validar_char
+global buscar_aluno_por_matricula_asm
 
+extern validar_char
+extern total_alunos
+extern banco_aluno
+
+buscar_aluno_por_matricula_asm:
+    push ebp
+    mov  ebp, esp
+    push ebx
+    push ecx
+    push edx
+
+    mov edx, [ebp + 8]          ; matrícula buscada
+
+    mov ecx, [total_alunos]
+    cmp ecx, 0
+    jz  .nao_encontrado ;if banco vazio
+
+    mov ebx, banco_aluno
+
+.loop_busca: 
+    cmp dword [ebx + OFF_MATR], edx
+    je  .encontrado ;* if matricula digitada = banco
+
+    add ebx, ALUNO_SIZE
+    dec ecx
+    jnz .loop_busca
+.nao_encontrado:
+    xor eax, eax
+    jmp .fim
+.encontrado:
+    mov eax, ebx
+.fim:
+    pop edx
+    pop ecx
+    pop ebx
+    pop ebp
+    ret
+
+;recebemos o pontero do aluno
 atualiza_nome_asm:
     enter 0,0
     push esi
     push edi
 
-    mov edi, [ebp + 8]       ; EDI = Ponteiro do aluno
-    add edi, OFF_NOME    ; EDI = Aponta para o nome do aluno
+    mov edi, [ebp + 8] ;ptr alun
+    add edi, OFF_NOME  ; edi ->nome
 
-    mov esi, [ebp + 12]      ; ESI = Ponteiro do buffer (novo nome)
+    mov esi, [ebp + 12]
 
-    push esi                 ; Empilha o buffer como parâmetro para validar_char
+    ;*if o que o usuario digitou é valido?
+    push esi
     call validar_char
-    add esp, 4               ; Limpa o parâmetro da pilha (Convenção C/cdecl)
+    add esp, 4
 
-    cmp eax, 1               ; A validação retornou 1 (Sucesso)?
-    jne .ERRO                ; SE NÃO FOR IGUAL A 1, PULA PARA O ERRO!
+    cmp eax, 1
+    jne .ERRO ;if falso 
 
 .loop_copia:
     mov al, byte [esi]       
     mov byte [edi], al       
 
     cmp al, 0                
-    je .fim_copia            
+    je .fim_copia ;* chegamos ao final?     
 
     inc esi                  
     inc edi                  
     jmp .loop_copia
 
 .fim_copia:
-    mov eax, 1               ; Prepara o retorno 1 (Sucesso na cópia)
+    mov eax, 1
     jmp .fim
 
 .ERRO:
-    mov eax, 0               ; Prepara o retorno 0 (Falha na validação)
+    mov eax, 0
 
 .fim:
     pop edi
     pop esi
     leave
     ret
+
 atualiza_endereco_asm:
     push ebp
     mov  ebp, esp
     push esi
     push edi
 
-    ; 1. PEGANDO OS PARÂMETROS E AJUSTANDO O OFFSET
-    mov edi, [ebp + 8]       ; EDI = Ponteiro base do Aluno
+    mov edi, [ebp + 8]
     add edi, OFF_ENDR ; Pula exatamente para aluno->endereco
 
-    mov esi, [ebp + 12]      ; ESI = Ponteiro do buffer (novo endereço)
+    mov esi, [ebp + 12] ; ptr buffer
 
-    ; 2. LAÇO DE CÓPIA DIRETA
 .loop_copia:
-    mov al, byte [esi]       ; Pega 1 byte do buffer
-    mov byte [edi], al       ; Joga na memória oficial da struct
+    mov al, byte [esi]       
+    mov byte [edi], al       
 
-    cmp al, 0                ; Copiou o \0 (fim da string)?
-    je .fim_copia            ; Se sim, finaliza!
+    cmp al, 0 ; Copiou o \0 (fim da string)?
+    je .fim_copia
 
-    inc esi                  ; Próxima letra da origem
-    inc edi                  ; Próximo espaço do destino
+    inc esi                  
+    inc edi                  
     jmp .loop_copia
 
 .fim_copia:
-    mov eax, 1               ; Retorna 1 (Sucesso garantido, sem validação)
+    mov eax, 1
     
     pop edi
     pop esi
     pop ebp
     ret
 
-; ==============================================================================
-; int atualiza_telefone_asm(Aluno* aluno, char* novo_telefone)
-; Retorna: 1 (Sucesso) | 0 (Falha: Letras misturadas ou tamanho != 12)
-; ==============================================================================
+
 atualiza_telefone_asm:
     push ebp
     mov  ebp, esp
@@ -94,62 +130,53 @@ atualiza_telefone_asm:
     push esi
     push edi
 
-    ; --------------------------------------------------------------------------
-    ; PASSO 1: VALIDAÇÃO DE CONTEÚDO E TAMANHO
-    ; --------------------------------------------------------------------------
-    mov esi, [ebp + 12]      ; ESI = Ponteiro do buffer (telefone digitado)
-    mov ecx, 0               ; ECX = Nosso contador de dígitos (tamanho)
+    mov esi, [ebp + 12]
+    mov ecx, 0
 
+;*Verificamos os numeros
 .loop_valida:
-    mov al, byte [esi]       ; Pega 1 byte do buffer
+    mov al, byte [esi]
     
-    cmp al, 0                ; Fim da string (\0)?
-    je .verifica_tamanho     ; Se sim, vai conferir se deu 12 dígitos
+    cmp al, 0
+    je .verifica_tamanho
 
-    ; Verifica se está fora da faixa '0' a '9' (Tabela ASCII: 48 a 57)
-    cmp al, '0'              ; Compara com o caractere '0'
-    jl .ERRO                 ; Se for menor (ex: espaço, /, -), aborta!
-    cmp al, '9'              ; Compara com o caractere '9'
-    jg .ERRO                 ; Se for maior (ex: letras A-Z), aborta!
+    cmp al, '0'
+    jl .ERRO
+    cmp al, '9'
+    jg .ERRO
 
-    inc ecx                  ; É um número válido! Conta +1 no tamanho
-    inc esi                  ; Avança para o próximo caractere
+    inc ecx
+    inc esi
     jmp .loop_valida
 
 .verifica_tamanho:
-    ; Chegamos no \0. O ECX tem a quantidade exata de números digitados.
     cmp ecx, 12
-    jne .ERRO                ; Se for diferente de 12 (passou ou faltou), aborta!
+    jne .ERRO ; Se for diferente de 12 
 
-    ; --------------------------------------------------------------------------
-    ; PASSO 2: TRANSAÇÃO SEGURA PARA A STRUCT
-    ; --------------------------------------------------------------------------
-    ; Se não pulou para o ERRO, a string é perfeita!
-    mov edi, [ebp + 8]       ; EDI = Ponteiro base do Aluno
-    add edi, OFF_TELEFONE ; EDI = Pula para a gaveta do telefone
+    ;*add novo numero
+    mov edi, [ebp + 8]
+    add edi, OFF_TELEFONE
 
-    mov esi, [ebp + 12]      ; Reseta o ESI para o início do buffer de novo
+    mov esi, [ebp + 12]
 
 .loop_copia:
     mov al, byte [esi]       
     mov byte [edi], al       
 
     cmp al, 0                
-    je .SUCESSO              ; Copiou o \0? Fim de jogo.
+    je .SUCESSO
 
     inc esi                  
     inc edi                  
     jmp .loop_copia
 
-    ; --------------------------------------------------------------------------
-    ; RETORNOS
-    ; --------------------------------------------------------------------------
+
 .SUCESSO:
-    mov eax, 1               ; Retorna 1
+    mov eax, 1
     jmp .FIM
 
 .ERRO:
-    mov eax, 0               ; Retorna 0
+    mov eax, 0
 
 .FIM:
     pop edi
@@ -164,72 +191,56 @@ atualiza_titulo_livro_asm:
     push esi
     push edi
 
-    ; 1. PREPARANDO OS PONTEIROS E O OFFSET
-    mov edi, [ebp + 8]       ; EDI = Ponteiro base do Livro
-    add edi, OFF_NOME_LVR    ; EDI = Pula exatamente para a variável livro->nome
+    mov edi, [ebp + 8]
+    add edi, OFF_NOME_LVR
 
-    mov esi, [ebp + 12]      ; ESI = Ponteiro do buffer (novo título digitado)
+    mov esi, [ebp + 12]
 
-    ; 2. LAÇO DE CÓPIA DIRETA (Substituição byte a byte)
 .loop_copia:
-    mov al, byte [esi]       ; Pega 1 letra do buffer (origem)
-    mov byte [edi], al       ; Joga direto na memória oficial do struct (destino)
+    mov al, byte [esi]
+    mov byte [edi], al
 
-    cmp al, 0                ; Era o '\0' (fim do texto)?
-    je .fim_copia            ; Se sim, terminou!
+    cmp al, 0
+    je .fim_copia
 
-    inc esi                  ; Avança 1 byte no buffer
-    inc edi                  ; Avança 1 byte na struct
+    inc esi
+    inc edi
     jmp .loop_copia
 
 .fim_copia:
-    mov eax, 1               ; Prepara o retorno 1 (Sucesso)
+    mov eax, 1
     
     pop edi
     pop esi
     pop ebp
     ret
 
-global atualiza_autor_livro_asm
-
-; ==============================================================================
-; int atualiza_autor_livro_asm(Livro* livro, char* novo_autor)
-; Retorna: 1 (Sucesso) | 0 (Falha: Contém números)
-; ==============================================================================
 atualiza_autor_livro_asm:
-    push ebp
-    mov  ebp, esp
+    enter 0,0
     push ebx
     push esi
     push edi
 
-    ; --------------------------------------------------------------------------
-    ; PASSO 1: VALIDAÇÃO (Bloqueando números)
-    ; --------------------------------------------------------------------------
-    mov esi, [ebp + 12]      ; ESI = Ponteiro do buffer (novo autor)
+    mov esi, [ebp + 12]
 
 .loop_valida:
-    mov al, byte [esi]       ; Pega 1 letra
+    mov al, byte [esi]
     
-    cmp al, 0                ; Fim da string?
-    je .validacao_ok         ; Se leu tudo sem bater no ERRO, passou no teste!
+    cmp al, 0
+    je .validacao_ok 
 
-    ; Verifica se é um número (Tabela ASCII: '0' é 48, '9' é 57)
     cmp al, '0'
-    jl .proxima_letra        ; Se for menor que '0' (ex: espaço, vírgula), tá liberado!
+    jl .proxima_letra
     
     cmp al, '9'
-    jle .ERRO                ; Se for MAIOR ou IGUAL a '0' E MENOR ou IGUAL a '9', é número! Aborta!
+    jle .ERRO
 
 .proxima_letra:
     inc esi
     jmp .loop_valida
 
-    ; --------------------------------------------------------------------------
-    ; PASSO 2: TRANSAÇÃO NA MEMÓRIA
-    ; --------------------------------------------------------------------------
 .validacao_ok:
-    mov edi, [ebp + 8]       ; EDI = Ponteiro base do Livro
+    mov edi, [ebp + 8]   ; EDI = Ponteiro base do Livro
     add edi, OFF_AUTOR   ; Pula para a gaveta do autor
 
     mov esi, [ebp + 12]      ; Reseta o ESI para o começo do buffer
@@ -245,21 +256,18 @@ atualiza_autor_livro_asm:
     inc edi
     jmp .loop_copia
 
-    ; --------------------------------------------------------------------------
-    ; RETORNOS
-    ; --------------------------------------------------------------------------
 .SUCESSO:
-    mov eax, 1               ; Devolve 1 para o C
+    mov eax, 1
     jmp .FIM
 
 .ERRO:
-    mov eax, 0               ; Devolve 0 para o C
+    mov eax, 0
 
 .FIM:
     pop edi
     pop esi
     pop ebx
-    pop ebp
+    leave
     ret
 
 atualiza_quantidade_livro_asm:
@@ -267,18 +275,14 @@ atualiza_quantidade_livro_asm:
     mov  ebp, esp
     push edi
 
-    ; 1. PREPARANDO O PONTEIRO E O OFFSET DO BANCO DE DADOS
-    mov edi, [ebp + 8]          ; EDI = Ponteiro base do Livro
-    add edi, OFF_QUANT ; EDI = Pula para a gaveta exata da 'quantidade'
+    mov edi, [ebp + 8]
+    add edi, OFF_QUANT
 
-    ; 2. RECUPERANDO O VALOR (Não é um ponteiro!)
-    mov eax, [ebp + 12]         ; EAX recebe o número real (ex: 5, 20, 100)
+    mov eax, [ebp + 12] 
 
-    ; 3. ESCRITA DIRETA E INSTANTÂNEA NA MEMÓRIA
-    mov dword [edi], eax        ; Substitui os 4 bytes na struct pelo valor de EAX
+    mov dword [edi], eax
 
-    ; 4. FINALIZAÇÃO
-    mov eax, 1                  ; Retorna 1 para o C sinalizando o sucesso
+    mov eax, 1
     
     pop edi
     pop ebp

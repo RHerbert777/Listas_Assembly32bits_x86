@@ -37,7 +37,7 @@ void editar_aluno() {
         char buffer_nome[50];
         char buffer_telefone[15];
         char buffer_endereco[50]; 
-        int status; // Variável para receber o 1 (Sucesso) do Assembly
+        int  status; // Variável para receber o 1 (Sucesso) do Assembly
 
         switch (opcao) {
             case 1:
@@ -45,7 +45,7 @@ void editar_aluno() {
                 fgets(buffer_nome, 50, stdin);
                 buffer_nome[strcspn(buffer_nome, "\n")] = '\0';
                 
-                // C delega a cópia de memória para o NASM
+                //chamamos nasm atualizar
                 status = atualiza_nome_asm(aluno, buffer_nome);
                 
                 if (status == 1) {
@@ -60,7 +60,6 @@ void editar_aluno() {
                 fgets(buffer_telefone, 15, stdin);
                 buffer_telefone[strcspn(buffer_telefone, "\n")] = '\0';
                 
-                // NASM assume o controle
                 status = atualiza_telefone_asm(aluno, buffer_telefone);
                 
                 if (status == 1) {
@@ -73,7 +72,6 @@ void editar_aluno() {
                 fgets(buffer_endereco, 50, stdin); // Limitado a 50 bytes com segurança
                 buffer_endereco[strcspn(buffer_endereco, "\n")] = '\0';
                 
-                // NASM assume o controle
                 status = atualiza_endereco_asm(aluno, buffer_endereco);
                 
                 if (status == 1) {
@@ -88,6 +86,7 @@ void editar_aluno() {
 }
 
 void editar_livro() {
+    int c;
     char isbn_busca[14];
     printf("\nDigite o ISBN do livro que deseja editar: ");
     fgets(isbn_busca, 14, stdin);
@@ -101,7 +100,6 @@ void editar_livro() {
     }
 
     int opcao;
-    int _limpa;
     while (1) {
         printf("\n========================================\n");
         printf("         EDITANDO LIVRO: %s             \n", livro->ISBN);
@@ -113,7 +111,7 @@ void editar_livro() {
         printf("----------------------------------------\n");
         printf("Escolha o campo para editar: ");
         scanf("%d", &opcao);
-        while ((_limpa = getchar()) != '\n' && _limpa != EOF);
+        while ((c = getchar()) != '\n' && c != EOF);
 
         if (opcao == 0) break;
 
@@ -157,7 +155,7 @@ void editar_livro() {
             case 3:
                 printf("\nNova Quantidade em Estoque: ");
                 scanf("%u", &nova_qtd);
-                while ((_limpa = getchar()) != '\n' && _limpa != EOF);
+                while ((c = getchar()) != '\n' && c != EOF);
                 
                 // Aqui passamos o ponteiro da struct e o VALOR numérico direto
                 status = atualiza_quantidade_livro_asm(livro, nova_qtd);
@@ -175,9 +173,7 @@ void editar_livro() {
     }
 }
 
-// =====================================================================
-// MENU PRINCIPAL DE EDIÇÃO (Chamado pela main)
-// =====================================================================
+//principal
 void menu_editar() {
     int c;
     int escolha;
@@ -191,7 +187,7 @@ void menu_editar() {
     printf("Escolha a entidade: ");
     scanf("%d", &escolha);
     
-     while ((c = getchar()) != '\n' && c != EOF);
+    while ((c = getchar()) != '\n' && c != EOF);
 
     if (escolha == 1) {
         editar_aluno();
