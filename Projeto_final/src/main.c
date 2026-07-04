@@ -4,17 +4,17 @@
 #include "editar.h"
 
 /*
-!IDEIAS
-
 !ERROS
-!livro
 * não deve ser posivel add numeros no nome do autor
 * -1 na quantidade gera estouro de memoria, limitar numeros negativos
 
-* Não esta sendo printado os livros alugados na busca por aluno, para garantir não ficar um menu
-* gigante vamos limitar a 5 alunos que podem ser impresos e seus livros.
+* Se eu digitar um numero muito grande no ISBN não deve ser posivel realizar cadastro mesmo que o
+* C consiga filtrar os 13 digitos
 
-* Padronizar a tela de alunos encontrados
+*Refatorar todo o menu cadastro, envez de salvar tudo que o usuario digita e mandar para o asembly
+* digito algo chamo o asembly se verdadeiro continue.
+
+*Testar cada trecho ou falha do codigo numeros negativos etc.0
 
 */
 
