@@ -2,45 +2,106 @@
 
 void scan_opcao(int *opcao) {
     int c;
-    printf("\n========================================\n");
-    printf("        SISTEMA DE BIBLIOTECA           \n");
-    printf("========================================\n");
-    printf("[1]: Listagem e Consultas\n");
-    printf("[2]: Cadastros\n");
-    printf("[3]: Emprestimos e Devolucoes\n");
-    printf("[4]: Edicao\n");
-    printf("[5]: Exclusao\n");
-    printf("[0]: Sair\n");
-    printf("========================================\n");
-    printf("Escolha uma opcao: ");
-    scanf("%d", opcao);
-    while ((c = getchar()) != '\n' && c != EOF);
+    int temp_val; // A variável intermediária de segurança
+
+    // A Eclusa abraça o menu inteiro
+    while (1) {
+        printf("\n========================================\n");
+        printf("        SISTEMA DE BIBLIOTECA           \n");
+        printf("========================================\n");
+        printf("[1]: Listagem e Consultas\n");
+        printf("[2]: Cadastros\n");
+        printf("[3]: Emprestimos e Devolucoes\n");
+        printf("[4]: Edicao\n");
+        printf("[5]: Exclusao\n");
+        printf("[0]: Sair\n");
+        printf("========================================\n");
+        printf("Escolha uma opcao: ");
+
+        // 1. O scanf tenta ler o número e guardar no temp_val
+        if (scanf("%d", &temp_val) == 1) {
+            
+            // Limpa o \n do enter
+            while ((c = getchar()) != '\n' && c != EOF); 
+            
+            // 2. Valida os limites do Menu Principal (0 a 5)
+            if (temp_val >= 0 && temp_val <= 5) {
+                
+                // Sucesso absoluto! Salva no ponteiro e quebra o loop
+                *opcao = temp_val; 
+                break; 
+                
+            } else {
+                printf("\n[-] Erro: Opcao invalida. Escolha um numero entre 0 e 5.\n");
+            }
+            
+        } else {
+            // Se o professor digitar "kkk", o código cai aqui!
+            printf("\n[-] Erro: Entrada invalida. Digite apenas numeros.\n");
+            
+            // Esvazia as letras "kkk" presas no teclado
+            while ((c = getchar()) != '\n' && c != EOF); 
+        }
+    }
+    
+    // Limpa a tela elegantemente ANTES de chamar o próximo menu
     printf("\033[2J\033[1;1H");
 }
 
 void scan_sub_opcao(int opcao, int *sub_opcao) {
     int c;
-    printf("\n=======================================\n");
-    if (opcao == 1) {
-        printf("[1]: Listar Todos os Livros\n");
-        printf("[2]: Listar Todos os Alunos\n");
-        printf("[3]: Buscar Aluno \n");
-        printf("[4]: Buscar livro \n"); 
-    } else if (opcao == 2) {
-        printf("[1]: Cadastrar Aluno\n");
-        printf("[2]: Cadastrar Livro\n");
-    } else if (opcao == 3) {
-        printf("[1]: Realizar Emprestimo\n");
-        printf("[2]: Realizar Devolucao\n");
-    } else if (opcao == 5) {
-        printf("[1]: Remover Aluno\n");
-        printf("[2]: Remover Livro\n");
-    } 
-    printf("[0]: Voltar ao Menu Principal\n");
-    printf("----------------------------------------\n");
-    printf("Escolha uma sub-opcao: ");
-    scanf("%d", sub_opcao);
-    while ((c = getchar()) != '\n' && c != EOF);
+    int temp_val; // A sua variável temporária de segurança!
+    
+    // Descobre dinamicamente qual é o maior número válido no menu atual
+    int max_op = (opcao == 1) ? 4 : 2; 
+
+    // A Eclusa abraça TUDO, inclusive os prints!
+    while (1) {
+        printf("\n================================================\n");
+        if (opcao == 1) {
+            printf("[1]: Listar Todos os Livros\n");
+            printf("[2]: Listar Todos os Alunos\n");
+            printf("[3]: Buscar Aluno\n");
+            printf("[4]: Buscar Livro\n");
+        } else if (opcao == 2) {
+            printf("[1]: Cadastrar Aluno\n");
+            printf("[2]: Cadastrar Livro\n");
+        } else if (opcao == 3) {
+            printf("[1]: Realizar Emprestimo\n");
+            printf("[2]: Realizar Devolucao\n");
+        } else if (opcao == 5) {
+            printf("[1]: Remover Aluno\n");
+            printf("[2]: Remover Livro\n");
+        }
+        
+        printf("[0]: Voltar ao Menu Principal\n");
+        printf("------------------------------------------------\n");
+        printf("Escolha uma sub-opcao: ");
+
+        // Faz o Scanf direto na temporária
+        if (scanf("%d", &temp_val) == 1) {
+            
+            // Limpa o \n
+            while ((c = getchar()) != '\n' && c != EOF); 
+            
+            // Valida se o número está entre 0 e o limite do menu atual
+            if (temp_val >= 0 && temp_val <= max_op) {
+                
+                // Passou em todos os testes! Salva de forma segura no ponteiro
+                *sub_opcao = temp_val; 
+                break; // Destranca a eclusa!
+                
+            } else {
+                printf("\n[-] Erro: Opcao invalida. Escolha um numero entre 0 e %d.\n", max_op);
+            }
+            
+        } else {
+            printf("\n[-] Erro: Entrada invalida. Digite apenas numeros.\n");
+            
+            // O usuário digitou letras, limpa o buffer para não dar loop infinito
+            while ((c = getchar()) != '\n' && c != EOF); 
+        }
+    }
 }
 
 //lista todos os alunos 
@@ -62,6 +123,7 @@ void menu_listar_alunos() {
                 printf("--- Aluno [%d] ---\n", alunos_impressos + 1);
                 printf("Matricula: %u\n", banco_aluno[i].matricula);
                 printf("Nome:      %s\n", banco_aluno[i].nome);
+                printf("Endereco:  %s\n", banco_aluno[i].endereco);
                 printf("Telefone:  %s\n", banco_aluno[i].telefone);
                 printf("Pendentes: %u/5 livros alugados\n", banco_aluno[i].qtd_emprestimos);
                 printf("\n");

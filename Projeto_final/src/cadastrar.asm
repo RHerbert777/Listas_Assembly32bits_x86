@@ -1,17 +1,5 @@
 %include "struct_asm.inc" 
 
-section .data
-    ;mensagens alunos
-    msg_mat_invalida    db "Matricula invalida (deve ter 6 digitos) - [asm]", 10, 0
-    msg_aluno_existente db "Aluno Existente - [asm]",10,0
-    msg_nome_invalido   db "Nome invalido - [asm]",10,0
-    msg_tel_invalido    db "telefone invalido - [asm]",10,0
-    msg_cadas_ok        db "Cadastro aluno OK - [asm]",10,0
-    msg_cancelar        db "Alteraçoes canceladas - [asm]",10,0
-    ;mensagens livros
-    msg_isbn_invalido   db "ISNB invalido - [asm]",10,0
-    msg_cadas_livr_ok   db "Cadastro livro OK - [asm]",10,0
-    msg_sucesso_QTD     db "Quantidade atualizada com sucesso - [asm]",10,0
 section .text
     extern printf
     extern banco_aluno ;exportando as variaveis do c    
@@ -23,25 +11,29 @@ section .text
 
     ;função de busca de livro apartir de string no banco
     extern buscar_livro_por_isbn_asm
-    extern confirmar_atualizacao
+    extern verificar_tamanho_texto
 
-    global cadastrar_aluno_asm
-    global cadastrar_livro_asm
-    global empres_verif_alu_asm
+    global Verifica_matricula_asm
+    global Verifica_nome_alu_asm
+    global Verifica_endereco_alu_asm
+    global Verifica_telefone_asm
+    global Verifica_ISBN_asm
+    global Busca_ISBN_asm
+    global Incrementar_estoque_asm
+    global Verifica_nome_autor_asm
+    global Verifica_nome_livro_asm
     global empres_verif_liv_asm
-;retorna true 1 se o temporario é posivel ser cadastrado
-;levamos em consideração que pode existir alguem com o mesmo nome porem com matricula diferente
-;levamos em conta que alguem pode morar no mesmo endereço que outra pessoa
-cadastrar_aluno_asm:
+    global Verifica_data_asm
+;!ALUNOS ========================================== 
+;recebe a matricula e verifica se compativel ou se existe alguem com ela
+; Retorna: 1 (OK), 0 (Inválida), -1 (Já Existe)
+Verifica_matricula_asm:
     enter 0,0
     push esi
     push edi
     push ebx
-    
-    mov esi, [ebp + 8] ;ponteiro de temp
 
-    ;?MATRICULA ----------
-    mov eax, [esi + OFF_MATR] ;eax = temp.matricula
+    mov eax, [ebp + 8] 
 
     ;*if matricula compativel 
     cmp eax, 100000 ;Se for letra (0) ou número pequeno, morre aqui.
@@ -52,220 +44,224 @@ cadastrar_aluno_asm:
     ;*if matricula ja existe 
     mov ecx, [total_alunos] 
     cmp ecx, 0
-    je .gambiara ;if banco vazio pula direto
-    
-    mov ebx, banco_aluno ;endereço base 
+    je .matricula_livre ;*Banco vazio, return matricula não existe
+
+    mov ebx, banco_aluno ;endereço base
 .loop_busca:
     cmp dword [ebx + OFF_ALU_ATIVO], 1  ; Lê a flag no byte 0
-    jne .proximo ;if = 0 aluno desativado
+    jne .proxima ;if = 0 aluno desativado
 
     mov edx, [ebx + OFF_MATR] ;comparamos matricula
     cmp eax, edx
     je .aluno_existe ;se existe aluno continua
 
-.proximo:
+.proxima:
     add ebx, ALUNO_SIZE
     dec ecx
     jnz .loop_busca
+    
+    jmp .matricula_livre
+.aluno_existe:
+    mov eax, -1
+    jmp .fim
 
-    ;?NOME ----------
-    ;*if existe numeros, nome invalido
-.gambiara:
-    mov edi, esi     ;parte esencial para a nossa função
-    add edi, OFF_NOME
+.matricula_invalida:
+    mov eax, 0
+    jmp .fim
 
-    call validar_char ;verifica se nome valido
+.matricula_livre: ;se matricula não existe continue
+    mov eax, 1
 
-    ;*if nome valido continue
-    cmp eax, 1
-    jne .nome_invalido
+.fim:
+    pop ebx
+    pop edi
+    pop esi
 
-    ;?TELEFONE ---------------
-    ;*if usuario digitou letra 
-    mov edi, esi ;endereço base
-    add edi, OFF_TELEFONE
+    leave
+    ret
+
+;Verifica se nome é valido, se não posuir nada alem de letras e espaços
+;Retornos 1 (Nome ok) / 0 (Nome invalido)
+Verifica_nome_alu_asm:
+    enter 0,0
+    
+    mov eax, [ebp + 8]              ; Carrega o ponteiro do texto no EAX
+    push eax                        ; Empilha o ponteiro
+    call verificar_tamanho_texto    ; Chama a sua função (que já tem o 50 fixo)
+    add esp, 4                      ; Limpa a pilha
+
+    cmp eax, 1                      ; O tamanho foi aprovado?
+    jne .reprovado                  ; Se falhou (EAX == 0), pula para o final
+
+    mov eax, [ebp + 8]              
+    push eax                        
+    call validar_char               ; Verifica se só tem letras e espaços
+    add esp, 4                      
+
+    ; A validar_char já deixa 1 (OK) ou 0 (Erro) no EAX. 
+    ; Então o trabalho está feito!
+    jmp .fim
+
+.reprovado:
+    mov eax, 0                      ; Garante que retorna 0 para o C
+
+.fim:
+    leave
+    ret
+
+Verifica_endereco_alu_asm:
+    enter 0,0
+    
+    mov eax, [ebp + 8]              ; Carrega o ponteiro do texto no EAX
+    push eax                        ; Empilha o ponteiro
+    call verificar_tamanho_texto    ; Chama a sua função (que já tem o 50 fixo)
+    add esp, 4                      ; Limpa a pilha
+
+    leave
+    ret
+; Verifica se telefone é valido, se não posuir nada alem de numeros e tiver
+; exatamente 11 digitos ex: 88998914626 
+; Retornos 1 (numero ok) / 0 (Numero invalido)
+Verifica_telefone_asm:
+    enter 0,0
+    push esi
+
+    mov esi, [ebp + 8]
+    mov ecx, 0 ;contador
 .loop_valida_telefone:
-    mov al, byte [edi]
+    mov al, byte [esi]
 
     cmp al, 0
-    je .telefone_ok
+    je .verifica_tamanho
 
     cmp al, '0'
     jl .telefone_invalido
 
     cmp al, '9'
     jg .telefone_invalido
-
-    inc edi
+    
+    inc ecx
+    inc esi
     jmp .loop_valida_telefone
+.verifica_tamanho:
+    cmp ecx, 11
+    je .telefone_ok
+
+.telefone_invalido:
+    mov eax, 0
+    jmp .fim
+
 .telefone_ok:
     mov eax, 1
-    jmp .fim;função externa
 
-;*ERRO E RETORNOS
-.matricula_invalida:
-    push msg_mat_invalida
-    call printf
-    add esp, 4
-    mov eax, 0
-    
-    jmp .fim
-.aluno_existe:
-    push msg_aluno_existente
-    call printf
-    add esp, 4
-    mov eax, 0
-    jmp .fim
-
-.nome_invalido:
-    push msg_nome_invalido
-    call printf
-    add esp, 4
-    mov eax, 0
-    
-    jmp .fim
-.telefone_invalido:
-    push msg_tel_invalido
-    call printf
-    add esp, 4
-    mov eax, 0
-    
-    jmp .fim
-.ERRO_COMUM:
-    mov eax, 0
 .fim:
-    pop ebx
-    pop edi
     pop esi
-
     leave
     ret
 
-;uma primeira identificação para saber se o livro ja foi cadastrado com o id
-;se ja foi cadastrado perguntar se gostaria de cadastrar como novo exemplar
-cadastrar_livro_asm:
+;!==================================================== ALUNOS
+;!LIVROS =======================================================
+; Verifica se codigo ISBN é valido, se existir somente numeros e tiver
+; exatamente 13 digitos
+; Retornos 1 (numero ok) / 0 (Numero invalido)
+Verifica_ISBN_asm:
     enter 0,0
     push esi
-    push edi
-    push ebx
-    
+
     mov esi, [ebp + 8]
+    mov ecx, 0 ;Contador
+ .loop_valida_isbn:
+    mov al, byte [esi]
 
-    ;!ISBN
-    ;*if é somente Numeros? continua 
-    ;* if passou os 13 numeros? continua
-    lea edi, [esi + OFF_ISBN] ; EDI aponta para temp.ISBN
-    mov ecx, 0 
-.loop_valida_isbn:
-
-    mov al, byte [edi + ecx] ;ecx como deslocamento
-    
     cmp al, 0
-    je .verifica_tamanho ; chegou a zero verificar tamanho
+    je .verifica_tamanho
 
     cmp al, '0'
-    jl .isbn_invalido
+    jl .ISBN_invalido
 
     cmp al, '9'
-    jg .isbn_invalido
+    jg .ISBN_invalido
+    
+    inc ecx
+    inc esi
+    jmp .loop_valida_isbn
 
-    inc ecx ;se passou nos filtros é um numero valido
-
-    cmp ecx, 14
-    jge .isbn_invalido
-
-    jmp .loop_valida_isbn ;proxima posição
-
-.verifica_tamanho:
+ .verifica_tamanho:
     cmp ecx, 13
-    jne .isbn_invalido 
-    ;* if existe esse ISBN? jmp para fim, incrementa no quantidade
-    ;! ALGORITIMO DE ESTOQUE
+    je .ISBN_OK
+    jmp .ISBN_invalido
 
-    push esi
+ .ISBN_OK:
+    mov eax, 1
+    jmp .fim
+ .ISBN_invalido:
+    mov eax, 0
+
+ .fim:
+    pop esi
+    leave
+    ret
+;Verifica se livro ja existe pelo isbn
+;Retornos 0 (livro não encontrado) / x (Endereço do livro)
+Busca_ISBN_asm:
+    enter 0,0
+    
+    mov eax, [ebp + 8]
+
+    push eax
     call buscar_livro_por_isbn_asm
     add esp, 4
 
-    cmp eax, 0
-    je .novo_livro
-    
-    push eax
-
-    call confirmar_atualizacao
-    
-    cmp eax, 1
-    jne  .fim_cancela
-
-    pop eax
-
-    mov ecx, [esi + OFF_QUANT] 
-    add [eax + OFF_QUANT], ecx
-
-    mov eax, 3
-    push msg_sucesso_QTD
-    call printf
-    add esp, 4
-    jmp .fim
-
-.novo_livro:
-    ;*if nome é valido?
-    mov edi, esi     ;parte esencial para a nossa função
-    add edi, OFF_NOME_LVR
-
-    call validar_char
-
-    cmp eax, 1
-    jne .nome_invalido ;if não for letra 
-
-    ;*if o autor é valido?
-    mov edi, esi
-    add edi, OFF_AUTOR
-
-    push esi
-    call validar_char
-    pop esi
-
-    cmp eax, 1
-    jne .nome_invalido ;reaproveitando a logica para não criar uma mensagem para o autor
-    
-    jmp .fim_sucesso
-
-;!ERROS / RETORNOS
-.isbn_invalido:
-    push msg_isbn_invalido
-    call printf
-    add esp, 4
-    mov eax, 0
-    
-    jmp .fim
-.nome_invalido:
-    push msg_nome_invalido
-    call printf
-    add esp, 4
-    
-    mov eax, 0
-    jmp .fim
-
-.fim_sucesso:
-    push msg_cadas_livr_ok
-    call printf
-    add esp, 4
-
-    mov eax, 1
-    jmp .fim
-.fim_cancela:
-    pop eax
-    push msg_cancelar
-    call printf
-    add esp, 4
-    
-    mov eax, 2
-.fim:
-    pop ebx
-    pop edi
-    pop esi
     leave
     ret
+;incrementa no estoque o com o parametro de ponteiro que o C passar
+Incrementar_estoque_asm:
+    enter 0,0
+
+    ; Pega os parâmetros enviados pelo C
+    mov eax, [ebp + 8]
+    mov ecx, [ebp + 12]
+
+    add dword [eax + OFF_QUANT], ecx
+
+    leave
+    ret
+
+Verifica_nome_autor_asm:
+    enter 0,0
+    
+    mov eax, [ebp + 8]   ; Carrega o ponteiro CORRETAMENTE no EAX
+    push eax
+    call verificar_tamanho_texto
+    add esp, 4
+
+    cmp eax, 1
+    jne .reprovado
+
+    mov eax, [ebp + 8]
+    push eax             ; Empilha o ponteiro verdadeiro
+    call validar_char 
+    add esp, 4
+    
+    jmp .fim
+ .reprovado:
+    mov eax, 0                      ; Retorna 0 para o C
+
+ .fim:
+    leave
+    ret
+
+Verifica_nome_livro_asm:
+    enter 0,0
+    
+    mov eax, [ebp + 8]   ; Carrega o ponteiro CORRETAMENTE no EAX
+    push eax
+    call verificar_tamanho_texto
+    add esp, 4
+
+    leave
+    ret
+;!==================================================== LIVROS
 
 empres_verif_liv_asm:
     enter 0,0
@@ -279,6 +275,101 @@ empres_verif_liv_asm:
     ;if eax = 0 não encontrado
     ;if encontrado retornamos pois eax tem o ponteiro para o livro
 
+    pop esi
+    leave
+    ret
+
+; int Verifica_data_asm(char* data);
+; Retorna 1 (Formato perfeito e Data válida) | 0 (Erro)
+Verifica_data_asm:
+    enter 0,0
+    push esi
+    push ecx
+    push edx
+
+    mov esi, [ebp + 8]   
+    mov ecx, 0           
+
+    ; =========================================================
+    ; ETAPA 1: Validação Física (Sintaxe e Posição)
+    ; =========================================================
+.loop_data:
+    mov al, byte [esi + ecx]
+
+    cmp al, 0            
+    je .analisa_tamanho
+
+    cmp ecx, 2           
+    je .valida_barra
+    cmp ecx, 5           
+    je .valida_barra
+
+    cmp al, '0'
+    jl .erro             
+    cmp al, '9'
+    jg .erro             
+    jmp .avanca
+
+.valida_barra:
+    cmp al, '/'
+    jne .erro            
+
+.avanca:
+    inc ecx
+    cmp ecx, 11          
+    je .erro             
+    jmp .loop_data
+
+.analisa_tamanho:
+    cmp ecx, 10
+    jne .erro
+
+    ; =========================================================
+    ; ETAPA 2: Validação Lógica (Calendário)
+    ; =========================================================
+    
+    ; --- TESTANDO O DIA (Índices 0 e 1) ---
+    ; Converte ASCII para número: (Dezena * 10) + Unidade
+    movzx eax, byte [esi + 0]   ; Pega o caractere da dezena do dia
+    sub eax, '0'                ; Converte de ASCII para número real
+    imul eax, 10                ; Multiplica por 10
+    
+    movzx edx, byte [esi + 1]   ; Pega a unidade do dia
+    sub edx, '0'                ; Converte para número real
+    add eax, edx                ; Soma tudo no EAX
+
+    cmp eax, 1                  ; O dia é menor que 1? (ex: 00/12/2026)
+    jl .erro
+    cmp eax, 31                 ; O dia é maior que 31? (ex: 88/12/2026)
+    jg .erro
+
+    ; --- TESTANDO O MÊS (Índices 3 e 4) ---
+    movzx eax, byte [esi + 3]   ; Dezena do mês
+    sub eax, '0'
+    imul eax, 10
+    
+    movzx edx, byte [esi + 4]   ; Unidade do mês
+    sub edx, '0'
+    add eax, edx
+
+    cmp eax, 1                  ; O mês é menor que 1? (ex: 15/00/2026)
+    jl .erro
+    cmp eax, 12                 ; O mês é maior que 12? (ex: 15/88/2026)
+    jg .erro
+
+    ; Nota: O ano (índices 6 a 9) não precisa de validação de limite máximo, 
+    ; pois qualquer número com 4 dígitos passou pela Etapa 1.
+
+.sucesso:
+    mov eax, 1
+    jmp .fim
+
+.erro:
+    mov eax, 0
+
+.fim:
+    pop edx
+    pop ecx
     pop esi
     leave
     ret
