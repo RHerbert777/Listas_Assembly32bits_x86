@@ -14,7 +14,11 @@ global buscar_aluno_por_matricula_asm
 extern validar_char
 extern total_alunos
 extern banco_aluno
-
+;========================================================
+; * Descrição: Função de busca aluno por matricula
+; * Entrada:   matricula do aluno.
+; * Saida:     Ponteiro para aluno no banco
+;========================================================
 buscar_aluno_por_matricula_asm:
     push ebp
     mov  ebp, esp

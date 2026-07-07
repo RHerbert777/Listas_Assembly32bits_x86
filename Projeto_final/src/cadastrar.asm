@@ -24,8 +24,10 @@ section .text
     global Verifica_nome_livro_asm
     global empres_verif_liv_asm
     global Verifica_data_asm
-;!ALUNOS ========================================== 
-;recebe a matricula e verifica se compativel ou se existe alguem com ela
+
+
+
+; recebe a matricula e verifica se compativel ou se existe alguem com ela
 ; Retorna: 1 (OK), 0 (Inválida), -1 (Já Existe)
 Verifica_matricula_asm:
     enter 0,0
@@ -159,8 +161,10 @@ Verifica_telefone_asm:
     leave
     ret
 
-;!==================================================== ALUNOS
-;!LIVROS =======================================================
+;! =====================================================
+;? LIVROS
+;! =====================================================
+
 ; Verifica se codigo ISBN é valido, se existir somente numeros e tiver
 ; exatamente 13 digitos
 ; Retornos 1 (numero ok) / 0 (Numero invalido)
@@ -261,8 +265,10 @@ Verifica_nome_livro_asm:
 
     leave
     ret
-;!==================================================== LIVROS
 
+;! =====================================================
+;? EMPRESTIMOS
+;! =====================================================
 empres_verif_liv_asm:
     enter 0,0
     push esi
@@ -290,9 +296,7 @@ Verifica_data_asm:
     mov esi, [ebp + 8]   
     mov ecx, 0           
 
-    ; =========================================================
-    ; ETAPA 1: Validação Física (Sintaxe e Posição)
-    ; =========================================================
+
 .loop_data:
     mov al, byte [esi + ecx]
 
@@ -324,41 +328,31 @@ Verifica_data_asm:
     cmp ecx, 10
     jne .erro
 
-    ; =========================================================
-    ; ETAPA 2: Validação Lógica (Calendário)
-    ; =========================================================
-    
-    ; --- TESTANDO O DIA (Índices 0 e 1) ---
-    ; Converte ASCII para número: (Dezena * 10) + Unidade
-    movzx eax, byte [esi + 0]   ; Pega o caractere da dezena do dia
-    sub eax, '0'                ; Converte de ASCII para número real
-    imul eax, 10                ; Multiplica por 10
-    
-    movzx edx, byte [esi + 1]   ; Pega a unidade do dia
-    sub edx, '0'                ; Converte para número real
-    add eax, edx                ; Soma tudo no EAX
-
-    cmp eax, 1                  ; O dia é menor que 1? (ex: 00/12/2026)
-    jl .erro
-    cmp eax, 31                 ; O dia é maior que 31? (ex: 88/12/2026)
-    jg .erro
-
-    ; --- TESTANDO O MÊS (Índices 3 e 4) ---
-    movzx eax, byte [esi + 3]   ; Dezena do mês
+    movzx eax, byte [esi + 0]
     sub eax, '0'
     imul eax, 10
     
-    movzx edx, byte [esi + 4]   ; Unidade do mês
+    movzx edx, byte [esi + 1]
     sub edx, '0'
     add eax, edx
 
-    cmp eax, 1                  ; O mês é menor que 1? (ex: 15/00/2026)
+    cmp eax, 1
     jl .erro
-    cmp eax, 12                 ; O mês é maior que 12? (ex: 15/88/2026)
+    cmp eax, 31
     jg .erro
 
-    ; Nota: O ano (índices 6 a 9) não precisa de validação de limite máximo, 
-    ; pois qualquer número com 4 dígitos passou pela Etapa 1.
+    movzx eax, byte [esi + 3]
+    sub eax, '0'
+    imul eax, 10
+    
+    movzx edx, byte [esi + 4]
+    sub edx, '0'
+    add eax, edx
+
+    cmp eax, 1
+    jl .erro
+    cmp eax, 12
+    jg .erro
 
 .sucesso:
     mov eax, 1
