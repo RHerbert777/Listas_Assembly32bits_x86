@@ -47,6 +47,7 @@ void menu_cadastrar_aluno() {
       printf("[X] Erro: A matricula deve estar entre 100000 e 999999.\n");
     } else if (verif == -1) {
       printf("[X] Erro: Esta matricula ja esta cadastrada no sistema.\n");
+      return;
     }
   }
 
